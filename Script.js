@@ -1,4 +1,3 @@
-
 const STATUS_CONSTANT = {
   New: "New",
   Schedule: "Schedule",
@@ -7,63 +6,126 @@ const STATUS_CONSTANT = {
   Rejected: "Rejected",
   FinancePending: "Finance Stage Pending",
   SpiritualDevPending: "Spiritual Development Pending",
-  AdmissionPending : "Admission Pending",
+  AdmissionPending: "Admission Pending",
   Fail: "FAIL",
-  Completed: "Completed"
+  Completed: "Completed",
 };
 
 const ADMIN_ROLES = {
   Super: "superadmin",
   Finance: "financeadmin",
   Admission: "admissionadmin",
-  Exam: "examadmin"
-}
+  Exam: "examadmin",
+};
 
-const classNames = ["Sri Keshava Level 2","Sri Keshava Level 3","Sri Keshava Level 4","Sri Narayana","Sri Madhava","Sri Govinda","Sri Vishnu","Sri Madhusudana","Sri Trivikrama","Sri Vamana","Sri Sridhara","Sri Hrishikesha","Sri Padmanabha"]
+const classNames = [
+  "Sri Keshava Level 2",
+  "Sri Keshava Level 3",
+  "Sri Keshava Level 4",
+  "Sri Narayana",
+  "Sri Madhava",
+  "Sri Govinda",
+  "Sri Vishnu",
+  "Sri Madhusudana",
+  "Sri Trivikrama",
+  "Sri Vamana",
+  "Sri Sridhara",
+  "Sri Hrishikesha",
+  "Sri Padmanabha",
+];
 
-const skipTestClasses = ["Sri Keshava Level 1","Sri Keshava Level 2"]
+const skipTestClasses = ["Sri Keshava Level 1", "Sri Keshava Level 2"];
 
-const fixedSubjects = ["Maths","English"]
+const fixedSubjects = ["Maths", "English"];
 
-const hostelEligibleClass = "Sri Vishnu"
-const testSlotThreshold = 25
+const hostelEligibleClass = "Sri Vishnu";
+const testSlotThreshold = 25;
+const testDateMinDays = 3;
+const testDateMaxDays = 60;
 
-let selectedUser = ""
-let selectedRole = ""
-let spiritualProgressDisabled = true
-let userDetails = {}
-let testSlotsArr = []
-let testSlotMap = {}
-let testDatesMap = {}
-let testDatesClassMap = {}
-let testDatesArr = []
+let selectedUser = "";
+let selectedRole = "";
+let spiritualProgressDisabled = true;
+let userDetails = {};
+let testSlotsArr = [];
+let testSlotMap = {};
+let testDatesMap = {};
+let testDatesClassMap = {};
+let testDatesArr = [];
 
 const floatingSubjects = {
-  "EVS": ["Sri Keshava Level 3","Sri Keshava Level 4"],
-  "Hindi": ["Sri Narayana","Sri Madhava","Sri Govinda","Sri Vishnu","Sri Madhusudana","Sri Trivikrama"],
-  "Hindi Reading": ["Sri Narayana","Sri Madhava","Sri Govinda","Sri Vishnu","Sri Madhusudana","Sri Trivikrama"],
-  "English Reading": ["Sri Narayana","Sri Madhava","Sri Govinda","Sri Vishnu","Sri Madhusudana","Sri Trivikrama","Sri Vamana","Sri Sridhara","Sri Hrishikesha"],
-  "Maths Oral": ["Sri Narayana","Sri Madhava","Sri Govinda","Sri Vishnu","Sri Madhusudana","Sri Trivikrama","Sri Vamana","Sri Sridhara","Sri Hrishikesha"],
-  "Science": ["Sri Vamana","Sri Sridhara","Sri Hrishikesha"]
-}
+  EVS: ["Sri Keshava Level 3", "Sri Keshava Level 4"],
+  Hindi: [
+    "Sri Narayana",
+    "Sri Madhava",
+    "Sri Govinda",
+    "Sri Vishnu",
+    "Sri Madhusudana",
+    "Sri Trivikrama",
+  ],
+  "Hindi Reading": [
+    "Sri Narayana",
+    "Sri Madhava",
+    "Sri Govinda",
+    "Sri Vishnu",
+    "Sri Madhusudana",
+    "Sri Trivikrama",
+  ],
+  "English Reading": [
+    "Sri Narayana",
+    "Sri Madhava",
+    "Sri Govinda",
+    "Sri Vishnu",
+    "Sri Madhusudana",
+    "Sri Trivikrama",
+    "Sri Vamana",
+    "Sri Sridhara",
+    "Sri Hrishikesha",
+  ],
+  "Maths Oral": [
+    "Sri Narayana",
+    "Sri Madhava",
+    "Sri Govinda",
+    "Sri Vishnu",
+    "Sri Madhusudana",
+    "Sri Trivikrama",
+    "Sri Vamana",
+    "Sri Sridhara",
+    "Sri Hrishikesha",
+  ],
+  Science: ["Sri Vamana", "Sri Sridhara", "Sri Hrishikesha"],
+};
 
 function updateCheckboxSubmitState() {
-  const checkboxes = document.getElementById("checklistContainer").querySelectorAll("input[type='checkbox']");
+  const checkboxes = document
+    .getElementById("checklistContainer")
+    .querySelectorAll("input[type='checkbox']");
 
   // Enable only if ALL are checked AND at least one exists
-  document.getElementById("approveSubmitButton").disabled = !(checkboxes.length > 0 && [...checkboxes].every(cb => cb.checked));
+  document.getElementById("approveSubmitButton").disabled = !(
+    checkboxes.length > 0 && [...checkboxes].every((cb) => cb.checked)
+  );
 }
 
 function updateRadioState() {
-  const gender = document.getElementById("g1").checked ? "Male" : document.getElementById("g2").checked ? "Female" : "NA";
-  const desiredClass = classNames.indexOf(document.getElementById("desiredClass").value);
-  const shouldEnable = gender === "Male" && desiredClass >= classNames.indexOf(hostelEligibleClass);
+  const gender = document.getElementById("g1").checked
+    ? "Male"
+    : document.getElementById("g2").checked
+      ? "Female"
+      : "NA";
+  const desiredClass = classNames.indexOf(
+    document.getElementById("desiredClass").value,
+  );
+  const shouldEnable =
+    gender === "Male" &&
+    desiredClass >= classNames.indexOf(hostelEligibleClass);
 
-  console.log(`Gender: ${gender} and Class: ${desiredClass}, should enable: ${shouldEnable}`)
-
-  document.getElementById("registrationContainer").querySelectorAll('input[name="hostel"]').forEach(r => {
-    r.disabled = !shouldEnable;
-  });
+  document
+    .getElementById("registrationContainer")
+    .querySelectorAll('input[name="hostel"]')
+    .forEach((r) => {
+      r.disabled = !shouldEnable;
+    });
 
   // if disabling → reset to No
   if (!shouldEnable) {
@@ -71,22 +133,23 @@ function updateRadioState() {
   }
 }
 
-function addDatesToDropdown(parentId){
+function addDatesToDropdown(parentId) {
   const select = document.getElementById(parentId);
 
-  select.innerHTML = ""
+  select.innerHTML = "";
 
   // Adding default option
   const defoption = document.createElement("option");
-  
+
   defoption.value = "";
-  defoption.textContent = testSlotsArr.length == 0 ? "-- No Available Dates --" : "-- Select Date --";
+  defoption.textContent =
+    testSlotsArr.length == 0 ? "-- No Available Dates --" : "-- Select Date --";
 
   select.appendChild(defoption);
 
   for (let i = 0; i < testSlotsArr.length; i++) {
     const option = document.createElement("option");
-    const value = testSlotsArr[i]
+    const value = testSlotsArr[i];
 
     option.value = value.split(" - ")[0];
     option.textContent = `${value.split(" - ")[0]} - ${testSlotMap[value.split(" - ")[0]]} Slots`;
@@ -95,73 +158,72 @@ function addDatesToDropdown(parentId){
   }
 }
 
-function getDateYearsAgo(months){
+function getDateYearsAgo(months) {
+  const d = new Date();
+  d.setMonth(d.getMonth() - months);
 
-    const d = new Date();
-    d.setMonth(d.getMonth() - months);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
 
-    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-
-    return d.toISOString().split("T")[0];
+  return d.toISOString().split("T")[0];
 }
 
 async function resetFormFields() {
-  document.querySelectorAll("form").forEach(form => form.reset());
-  document.querySelectorAll('.error').forEach(el => {
-        el.innerHTML = '';
-    });
-  document.querySelectorAll('input[name="spiritual"]').forEach(input => {
-       document.getElementById(input.name+"Wrapper").style.display = "none";
+  document.querySelectorAll("form").forEach((form) => form.reset());
+  document.querySelectorAll(".error").forEach((el) => {
+    el.innerHTML = "";
   });
-  document.querySelectorAll('[id$="retestHidden"]').forEach(input => {
-       input.style.display = "none";
+  document.querySelectorAll('input[name="spiritual"]').forEach((input) => {
+    document.getElementById(input.name + "Wrapper").style.display = "none";
+  });
+  document.querySelectorAll('[id$="retestHidden"]').forEach((input) => {
+    input.style.display = "none";
   });
 
-  document.getElementById("registrationContainer").querySelectorAll('input[name="hostel"]').forEach(r => {
-    r.disabled = true;
-  });
+  document
+    .getElementById("registrationContainer")
+    .querySelectorAll('input[name="hostel"]')
+    .forEach((r) => {
+      r.disabled = true;
+    });
   document.querySelector('input[name="hostel"][value="No"]').checked = true;
 
-  let retCode = await getTestDates()
+  let retCode = await getTestDates();
 
-  if(retCode === 1)
-    addDatesToDropdown("preferredDate");
+  if (retCode === 1) addDatesToDropdown("preferredDate");
 }
 
 function resetFormGenData(moveAway = 0) {
-  if(moveAway == 0)
+  if (moveAway == 0)
     SHOW_CONFIRMATION_POPUP("Do you want to reset form?", resetFormFields);
-  else
-  {
-    resetFormFields()
-    moveAway == 1 ? goHome() : SHOW_SPECIFIC_DIV("uploadMarksGridPopup")
+  else {
+    resetFormFields();
+    moveAway == 1 ? goHome() : SHOW_SPECIFIC_DIV("uploadMarksGridPopup");
   }
 }
 
-function goHome(){
-  SHOW_SPECIFIC_DIV("mainContainer")
+function goHome() {
+  SHOW_SPECIFIC_DIV("mainContainer");
 }
 
-function convertName(input){
+function convertName(input) {
   return input
-        .replace(/[^a-zA-Z\s]/g, '') // remove numbers/symbols
-        .replace(/\s+/g, ' ')        // remove extra spaces
-        .trim()
-        .toLowerCase()
-        .replace(/\b\w/g, c => c.toUpperCase());
+    .replace(/[^a-zA-Z\s]/g, "") // remove numbers/symbols
+    .replace(/\s+/g, " ") // remove extra spaces
+    .trim()
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 function isInsideDisplayNone(input) {
-    let el = input;
+  let el = input;
 
-    while (el) {
-        if (window.getComputedStyle(el).display === "none") {
-          console.log(`Hidden: ${el.id}`)  
-          return true;
-        }
-        el = el.parentElement;
+  while (el) {
+    if (window.getComputedStyle(el).display === "none") {
+      return true;
     }
-    return false;
+    el = el.parentElement;
+  }
+  return false;
 }
 
 async function saveNewRegistration() {
@@ -185,10 +247,10 @@ async function saveNewRegistration() {
   const motherMobile = document.getElementById("mobileMother").value;
   const motherAdhar = document.getElementById("madhar").value;
   const email = document.getElementById("email").value;
-  const mentorName = document.getElementById("mentorName").value
-  const templeName= document.getElementById("templeName").value
+  const mentorName = document.getElementById("mentorName").value;
+  const templeName = document.getElementById("templeName").value;
   const mobileMentor = document.getElementById("mobileMentor").value;
- 
+
   const formData = {
     studentName: studentName,
     dob: dob,
@@ -211,114 +273,122 @@ async function saveNewRegistration() {
     password: password,
     mobileMentor: mobileMentor,
     templeName: templeName,
-    preferredDate: preferredDate
+    preferredDate: preferredDate,
   };
 
   // Log values to the console
-  console.log("Name:", studentName);
-  console.log("Mobile No:", fatherMobile);
-  console.log("Address:", address);
-  console.log("Email:", email);
-  console.log("Introduced By:", mentorName);
   const response = await CALL_API(API_TYPE_CONSTANT.REGISTER, formData);
-  
- if (response) {
-    if(response.data.includes("Found")){
-      SHOW_ERROR_POPUP(response.data)
-    }
-    else{
-      if(response.data.includes("ERR: "))
-        SHOW_ERROR_POPUP(response.data);
-      else
-      {
-        SHOW_SUCCESS_POPUP(response.data)
-        goHome()
+
+  if (response) {
+    if (response.data.includes("Found")) {
+      SHOW_ERROR_POPUP(response.data);
+    } else {
+      if (response.data.includes("ERR: ")) SHOW_ERROR_POPUP(response.data);
+      else {
+        SHOW_SUCCESS_POPUP(response.data);
+        goHome();
       }
     }
-  }
-  else
-    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
-
-  console.log(response);
+  } else SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
 }
 
-function backToBlankForm(id){
-  resetFormFields()
+function backToBlankForm(id) {
+  resetFormFields();
   SHOW_SPECIFIC_DIV(id);
 }
 
 // Adding code for expanding admission tracker
 
 async function getTestDates() {
- let retCode = -1
- testSlotsArr = []
- testSlotMap = {}
- let i
- const outputData = await CALL_API(
+  let retCode = -1;
+  testSlotsArr = [];
+  testSlotMap = {};
+  let i;
+  const outputData = await CALL_API(
     API_TYPE_CONSTANT.GET_TEST_DATES,
-    testSlotThreshold
+    testSlotThreshold,
   );
 
   if (typeof outputData?.data === "string") {
-    SHOW_ERROR_POPUP(outputData.data)
-    return retCode
+    SHOW_ERROR_POPUP(outputData.data);
+    return retCode;
   }
 
-  if(!outputData){
-    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG)
-    return retCode
+  if (!outputData) {
+    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
+    return retCode;
   }
 
   if (outputData.data) {
-    for(i=0;i<outputData.data.length;i++)
-    {
-      testSlotsArr.push(outputData.data[i])
-      testSlotMap[outputData.data[i].split(" - ")[0]] = Number(outputData.data[i].split(" - ")[1])
+    for (i = 0; i < outputData.data.length; i++) {
+      testSlotsArr.push(outputData.data[i]);
+      testSlotMap[outputData.data[i].split(" - ")[0]] = Number(
+        outputData.data[i].split(" - ")[1],
+      );
     }
-    return 1
+    return 1;
   }
 }
 
 async function submitPass() {
- let password = GetControlValue("passworTxtBox");
- const errorDiv = document.getElementById("inputPasswordError")
- errorDiv.innerHTML = ""
+  let password = GetControlValue("passworTxtBox");
+  const errorDiv = document.getElementById("inputPasswordError");
+  errorDiv.innerHTML = "";
 
   if (password) {
     password = password.trim();
     inputPassword = password;
     const outputData = await CALL_API(
       API_TYPE_CONSTANT.GET_USER_BY_PASSWORD,
-      password
+      password,
     );
     if (outputData.data) {
       selectedUser = outputData.data.loggedInAs;
-      selectedRole = outputData.data.role
-      userDetails = outputData.data.userData[1]
+      selectedRole = outputData.data.role;
+      userDetails = outputData.data.userData[1];
     } else {
       errorDiv.innerHTML = "Invalid password / student's Aadhaar number!";
       return;
     }
   } else {
-   errorDiv.innerHTML = "Please enter your password / student's Aadhaar number!";
-   return false
+    errorDiv.innerHTML =
+      "Please enter your password / student's Aadhaar number!";
+    return false;
   }
 
-  setUserNameOnFrontScreen(selectedUser,selectedRole.includes("admin") ? "admin" : selectedRole)
-  
-  if(selectedRole.includes("admin"))
-    SHOW_SPECIFIC_DIV("adminMenuPopup");
-  else if(selectedRole == "user"){
-    spiritualProgressDisabled = !(userDetails["Spiritual Row"] != "")
-    console.log(`Enabling spiritual progress for student ${selectedUser}: ${!spiritualProgressDisabled}`)
-    document.getElementById("userSpiritualBtn").disabled = spiritualProgressDisabled
+  setUserNameOnFrontScreen(
+    selectedUser,
+    selectedRole.includes("admin") ? "admin" : selectedRole,
+  );
+  const dateManagerButton = document.getElementById(
+    "manageAdmissionDatesButton",
+  );
+  if (dateManagerButton) {
+    dateManagerButton.style.display = [
+      ADMIN_ROLES.Admission,
+      ADMIN_ROLES.Exam,
+      ADMIN_ROLES.Super,
+    ].includes(selectedRole)
+      ? "block"
+      : "none";
+  }
+
+  if (selectedRole.includes("admin")) SHOW_SPECIFIC_DIV("adminMenuPopup");
+  else if (selectedRole == "user") {
+    spiritualProgressDisabled = !(userDetails["Spiritual Row"] != "");
+    document.getElementById("userSpiritualBtn").disabled =
+      spiritualProgressDisabled;
     SHOW_SPECIFIC_DIV("userMenuPopup");
   }
 }
 
-function setUserNameOnFrontScreen(devName,id_suffix) {
-  const loginUserDiv = document.getElementById("login-user-name-div_"+id_suffix);
-  const loginUserLabel = document.getElementById("login-user-name-lbl_"+id_suffix);
+function setUserNameOnFrontScreen(devName, id_suffix) {
+  const loginUserDiv = document.getElementById(
+    "login-user-name-div_" + id_suffix,
+  );
+  const loginUserLabel = document.getElementById(
+    "login-user-name-lbl_" + id_suffix,
+  );
 
   if (devName) {
     loginUserDiv.style.display = "block";
@@ -330,64 +400,91 @@ function setUserNameOnFrontScreen(devName,id_suffix) {
 }
 
 async function openNewRegistrationWindow() {
-  let authRoles = [ADMIN_ROLES.Admission,ADMIN_ROLES.Exam,ADMIN_ROLES.Super]
-  let columnNames = ["Student Name","Father's Name","Father's Contact Number","Eligible for Class"]
-  let inputColumnsForView = ["Unique ID","Registration Date","Current Stage","Test Date","Student Name", "Student's Aadhar Number", "Student's DOB", "Student's Age", "Father's Name", "Father's Contact Number", "Mother's Name", "Mother's Contact Number", "Email", "Desired Class", "Eligible for Class", "Hostel Required", "Spiritual Mentor's Name", "Spiritual Mentor's Contact", "ISKCON Temple"]
-  let extraColumns = ["Action"]
-  const parent_popup = document.getElementById("newUsersGridPopup")
-  const popup = document.getElementById("newUsersGridSubPopup")
+  let authRoles = [ADMIN_ROLES.Admission, ADMIN_ROLES.Exam, ADMIN_ROLES.Super];
+  let columnNames = [
+    "Student Name",
+    "Father's Name",
+    "Father's Contact Number",
+    "Eligible for Class",
+  ];
+  let inputColumnsForView = [
+    "Unique ID",
+    "Registration Date",
+    "Current Stage",
+    "Test Date",
+    "Student Name",
+    "Student's Aadhar Number",
+    "Student's DOB",
+    "Student's Age",
+    "Father's Name",
+    "Father's Contact Number",
+    "Mother's Name",
+    "Mother's Contact Number",
+    "Email",
+    "Desired Class",
+    "Eligible for Class",
+    "Hostel Required",
+    "Spiritual Mentor's Name",
+    "Spiritual Mentor's Contact",
+    "ISKCON Temple",
+  ];
+  let extraColumns = ["Action"];
+  const parent_popup = document.getElementById("newUsersGridPopup");
+  const popup = document.getElementById("newUsersGridSubPopup");
   const buttonRow = popup.querySelector(".button-row");
-  const inputType = STATUS_CONSTANT.New
-  const numGrids = 1
-  let i,j
+  const inputType = STATUS_CONSTANT.New;
+  const numGrids = 1;
+  let i, j;
   let chklistItemMap = [
-    { id: "basicInterview", label: "Basic interview completed", checked: false },
-    { id: "feeReceived", label: "Entrance fee paid", checked: false }
+    {
+      id: "basicInterview",
+      label: "Basic interview completed",
+      checked: false,
+    },
+    { id: "feeReceived", label: "Entrance fee paid", checked: false },
   ];
 
   const outputData = await CALL_API(
     API_TYPE_CONSTANT.GET_REGISTRATIONS,
-    inputType
+    inputType,
   );
 
   if (typeof outputData?.data === "string") {
-    SHOW_ERROR_POPUP(outputData.data)
-    return
+    SHOW_ERROR_POPUP(outputData.data);
+    return;
   }
 
-  if(outputData && Object.keys(outputData.data).length == 0){
-    SHOW_INFO_POPUP("No Entries Found!")
-    return
+  if (outputData && Object.keys(outputData.data).length == 0) {
+    SHOW_INFO_POPUP("No Entries Found!");
+    return;
   }
 
-  if(!outputData){
-    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG)
-    return
+  if (!outputData) {
+    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
+    return;
   }
- 
-  for(i=0;i<numGrids;i++){
+
+  for (i = 0; i < numGrids; i++) {
     // Add Header element
     const header = document.createElement("div");
     header.className = "heading";
     header.id = `${inputType}GridStatusText_${i}`;
     header.style.marginTop = "10px";
-    popup.insertBefore(header,buttonRow)
+    popup.insertBefore(header, buttonRow);
 
     // Add Table
 
     const container = document.createElement("div");
-    console.log(`Creating container with ID ${inputType}GridContainer_${i}`)
 
     container.id = `${inputType}GridContainer_${i}`;
 
     container.classList.add(
-        "collection-table-container",
-        "scrollable-content-table"
+      "collection-table-container",
+      "scrollable-content-table",
     );
 
     // Avoid style string
     container.style.marginTop = "10px";
-
 
     // TABLE
     const table = document.createElement("table");
@@ -409,10 +506,16 @@ async function openNewRegistrationWindow() {
 
     container.appendChild(table);
 
-    popup.insertBefore(container,buttonRow)
+    popup.insertBefore(container, buttonRow);
 
-    let totalRows = populateActionGrid(inputType,`New Registrations`,columnNames,outputData.data,i)
-    let gridHeaderRow = document.getElementById(`${inputType}GridTHRow_${i}`)
+    let totalRows = populateActionGrid(
+      inputType,
+      `New Registrations`,
+      columnNames,
+      outputData.data,
+      i,
+    );
+    let gridHeaderRow = document.getElementById(`${inputType}GridTHRow_${i}`);
 
     extraColumns.forEach((column) => {
       const th = document.createElement("th");
@@ -421,8 +524,8 @@ async function openNewRegistrationWindow() {
       gridHeaderRow.appendChild(th);
     });
 
-    for(j=0;j<totalRows;j++){
-      let row = document.getElementById(`${inputType}GridTRow_${i}_${j}`)
+    for (j = 0; j < totalRows; j++) {
+      let row = document.getElementById(`${inputType}GridTRow_${i}_${j}`);
 
       // Create ONE td
       const actionTd = document.createElement("td");
@@ -449,8 +552,8 @@ async function openNewRegistrationWindow() {
       rejectBtn.textContent = "Cancel";
 
       approveBtn.addEventListener("click", () => {
-        authRoles.includes(selectedRole) ?
-          approveStudent(
+        authRoles.includes(selectedRole)
+          ? approveStudent(
               row.dataset.name.split("_")[1],
               row.dataset.name.split("_")[2],
               parent_popup.id,
@@ -458,28 +561,41 @@ async function openNewRegistrationWindow() {
               `Approving the candidature for: ${row.dataset.name.split("_")[2]}`,
               "Candidature approved after basic checks!",
               STATUS_CONSTANT.UploadMarks,
-              chklistItemMap
-          ) : unauthPopup();
+              chklistItemMap,
+            )
+          : unauthPopup();
       });
 
       rejectBtn.addEventListener("click", () => {
-        authRoles.includes(selectedRole) ?
-          rejectStudent(
+        authRoles.includes(selectedRole)
+          ? rejectStudent(
               row.dataset.name.split("_")[1],
               row.dataset.name.split("_")[2],
               parent_popup.id,
               row,
               "Reason for Cancellation",
-              "Cancelled"
-          ) : unauthPopup();
+              "Cancelled",
+            )
+          : unauthPopup();
       });
 
       viewdBtn.addEventListener("click", () => {
-          const result = buildFieldValueGridMap(row.dataset.name.split("_")[1],outputData.data,inputColumnsForView)
-          const gridData = result.gridData
-          const columns = result.columns
+        const result = buildFieldValueGridMap(
+          row.dataset.name.split("_")[1],
+          outputData.data,
+          inputColumnsForView,
+        );
+        const gridData = result.gridData;
+        const columns = result.columns;
 
-          SHOW_CONFIRMATION_GRID_POPUP(gridData,columns,CLOSE_CONFIRMATION_GRID_POPUP,"Ok","Back","Student Details")
+        SHOW_CONFIRMATION_GRID_POPUP(
+          gridData,
+          columns,
+          CLOSE_CONFIRMATION_GRID_POPUP,
+          "Ok",
+          "Back",
+          "Student Details",
+        );
       });
 
       // Append buttons to div
@@ -489,7 +605,7 @@ async function openNewRegistrationWindow() {
       actionTd.appendChild(cellDiv);
 
       // Append td to row
-      row.appendChild(actionTd);  
+      row.appendChild(actionTd);
     }
   }
 
@@ -498,60 +614,88 @@ async function openNewRegistrationWindow() {
 }
 
 async function openCompletedRegistrationWindow() {
-  let authRoles = [ADMIN_ROLES.Admission,ADMIN_ROLES.Exam,ADMIN_ROLES.Super]
-  let columnNames = ["Student Name","Father's Name","Father's Contact Number","Date of Admission","Admission Number","Admitted to Class","Student Password"]
-  let inputColumnsForView = ["Unique ID","Registration Date","Test Date","Student Name", "Student's Aadhar Number", "Student's DOB", "Student's Age", "Father's Name", "Father's Contact Number", "Mother's Name", "Mother's Contact Number", "Email", "Desired Class", "Date of Admission","Admission Number","Admitted to Class","Student Password", "Hostel Required", "Spiritual Mentor's Name", "Spiritual Mentor's Contact", "ISKCON Temple"]
-  let extraColumns = ["Action"]
-  const parent_popup = document.getElementById("admittedGridPopup")
-  const popup = document.getElementById("admittedGridSubPopup")
+  let authRoles = [ADMIN_ROLES.Admission, ADMIN_ROLES.Exam, ADMIN_ROLES.Super];
+  let columnNames = [
+    "Student Name",
+    "Father's Name",
+    "Father's Contact Number",
+    "Date of Admission",
+    "Admission Number",
+    "Admitted to Class",
+    "Student Password",
+  ];
+  let inputColumnsForView = [
+    "Unique ID",
+    "Registration Date",
+    "Test Date",
+    "Student Name",
+    "Student's Aadhar Number",
+    "Student's DOB",
+    "Student's Age",
+    "Father's Name",
+    "Father's Contact Number",
+    "Mother's Name",
+    "Mother's Contact Number",
+    "Email",
+    "Desired Class",
+    "Date of Admission",
+    "Admission Number",
+    "Admitted to Class",
+    "Student Password",
+    "Hostel Required",
+    "Spiritual Mentor's Name",
+    "Spiritual Mentor's Contact",
+    "ISKCON Temple",
+  ];
+  let extraColumns = ["Action"];
+  const parent_popup = document.getElementById("admittedGridPopup");
+  const popup = document.getElementById("admittedGridSubPopup");
   const buttonRow = popup.querySelector(".button-row");
-  const inputType = STATUS_CONSTANT.Completed
-  const numGrids = 1
-  let i,j
+  const inputType = STATUS_CONSTANT.Completed;
+  const numGrids = 1;
+  let i, j;
 
   const outputData = await CALL_API(
     API_TYPE_CONSTANT.GET_REGISTRATIONS,
-    inputType
+    inputType,
   );
 
   if (typeof outputData?.data === "string") {
-    SHOW_ERROR_POPUP(outputData.data)
-    return
+    SHOW_ERROR_POPUP(outputData.data);
+    return;
   }
 
-  if(outputData && Object.keys(outputData.data).length == 0){
-    SHOW_INFO_POPUP("No Entries Found!")
-    return
+  if (outputData && Object.keys(outputData.data).length == 0) {
+    SHOW_INFO_POPUP("No Entries Found!");
+    return;
   }
 
-  if(!outputData){
-    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG)
-    return
+  if (!outputData) {
+    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
+    return;
   }
- 
-  for(i=0;i<numGrids;i++){
+
+  for (i = 0; i < numGrids; i++) {
     // Add Header element
     const header = document.createElement("div");
     header.className = "heading";
     header.id = `${inputType}GridStatusText_${i}`;
     header.style.marginTop = "10px";
-    popup.insertBefore(header,buttonRow)
+    popup.insertBefore(header, buttonRow);
 
     // Add Table
 
     const container = document.createElement("div");
-    console.log(`Creating container with ID ${inputType}GridContainer_${i}`)
 
     container.id = `${inputType}GridContainer_${i}`;
 
     container.classList.add(
-        "collection-table-container",
-        "scrollable-content-table"
+      "collection-table-container",
+      "scrollable-content-table",
     );
 
     // Avoid style string
     container.style.marginTop = "10px";
-
 
     // TABLE
     const table = document.createElement("table");
@@ -573,10 +717,16 @@ async function openCompletedRegistrationWindow() {
 
     container.appendChild(table);
 
-    popup.insertBefore(container,buttonRow)
+    popup.insertBefore(container, buttonRow);
 
-    let totalRows = populateActionGrid(inputType,`Admitted Students (${Object.keys(outputData.data).length})`,columnNames,outputData.data,i)
-    let gridHeaderRow = document.getElementById(`${inputType}GridTHRow_${i}`)
+    let totalRows = populateActionGrid(
+      inputType,
+      `Admitted Students (${Object.keys(outputData.data).length})`,
+      columnNames,
+      outputData.data,
+      i,
+    );
+    let gridHeaderRow = document.getElementById(`${inputType}GridTHRow_${i}`);
 
     extraColumns.forEach((column) => {
       const th = document.createElement("th");
@@ -585,8 +735,8 @@ async function openCompletedRegistrationWindow() {
       gridHeaderRow.appendChild(th);
     });
 
-    for(j=0;j<totalRows;j++){
-      let row = document.getElementById(`${inputType}GridTRow_${i}_${j}`)
+    for (j = 0; j < totalRows; j++) {
+      let row = document.getElementById(`${inputType}GridTRow_${i}_${j}`);
 
       // Create ONE td
       const actionTd = document.createElement("td");
@@ -603,11 +753,22 @@ async function openCompletedRegistrationWindow() {
       viewdBtn.textContent = "View";
 
       viewdBtn.addEventListener("click", () => {
-          const result = buildFieldValueGridMap(row.dataset.name.split("_")[1],outputData.data,inputColumnsForView)
-          const gridData = result.gridData
-          const columns = result.columns
+        const result = buildFieldValueGridMap(
+          row.dataset.name.split("_")[1],
+          outputData.data,
+          inputColumnsForView,
+        );
+        const gridData = result.gridData;
+        const columns = result.columns;
 
-          SHOW_CONFIRMATION_GRID_POPUP(gridData,columns,CLOSE_CONFIRMATION_GRID_POPUP,"Ok","Back","Student Details")
+        SHOW_CONFIRMATION_GRID_POPUP(
+          gridData,
+          columns,
+          CLOSE_CONFIRMATION_GRID_POPUP,
+          "Ok",
+          "Back",
+          "Student Details",
+        );
       });
 
       // Append buttons to div
@@ -617,7 +778,7 @@ async function openCompletedRegistrationWindow() {
       actionTd.appendChild(cellDiv);
 
       // Append td to row
-      row.appendChild(actionTd);  
+      row.appendChild(actionTd);
     }
   }
 
@@ -626,64 +787,91 @@ async function openCompletedRegistrationWindow() {
 }
 
 async function openFinanceWindow() {
-  let authRoles = [ADMIN_ROLES.Finance,ADMIN_ROLES.Super]
-  let columnNames = ["Student Name","Father's Name","Father's Contact Number","Eligible for Class"]
-  let inputColumnsForView = ["Unique ID","Registration Date","Current Stage","Test Date","Student Name", "Student's Aadhar Number", "Student's DOB", "Student's Age", "Father's Name", "Father's Contact Number", "Mother's Name", "Mother's Contact Number", "Email", "Desired Class", "Eligible for Class", "Hostel Required", "Spiritual Mentor's Name", "Spiritual Mentor's Contact", "ISKCON Temple"]
-  let extraColumns = ["Action"]
-  const parent_popup = document.getElementById("financeGridPopup")
-  const popup = document.getElementById("financeGridSubPopup")
+  let authRoles = [ADMIN_ROLES.Finance, ADMIN_ROLES.Super];
+  let columnNames = [
+    "Student Name",
+    "Father's Name",
+    "Father's Contact Number",
+    "Eligible for Class",
+  ];
+  let inputColumnsForView = [
+    "Unique ID",
+    "Registration Date",
+    "Current Stage",
+    "Test Date",
+    "Student Name",
+    "Student's Aadhar Number",
+    "Student's DOB",
+    "Student's Age",
+    "Father's Name",
+    "Father's Contact Number",
+    "Mother's Name",
+    "Mother's Contact Number",
+    "Email",
+    "Desired Class",
+    "Eligible for Class",
+    "Hostel Required",
+    "Spiritual Mentor's Name",
+    "Spiritual Mentor's Contact",
+    "ISKCON Temple",
+  ];
+  let extraColumns = ["Action"];
+  const parent_popup = document.getElementById("financeGridPopup");
+  const popup = document.getElementById("financeGridSubPopup");
   const buttonRow = popup.querySelector(".button-row");
-  const inputType = STATUS_CONSTANT.FinancePending
-  const numGrids = 1
-  let i,j
+  const inputType = STATUS_CONSTANT.FinancePending;
+  const numGrids = 1;
+  let i, j;
   let chklistItemMap = [
     { id: "admissionFeeRcvd", label: "Admission Fee received", checked: false },
-    { id: "docsReceived", label: "Documents received and verified", checked: false }
+    {
+      id: "docsReceived",
+      label: "Documents received and verified",
+      checked: false,
+    },
   ];
 
   const outputData = await CALL_API(
     API_TYPE_CONSTANT.GET_REGISTRATIONS,
-    inputType
+    inputType,
   );
 
   if (typeof outputData?.data === "string") {
-    SHOW_ERROR_POPUP(outputData.data)
-    return
+    SHOW_ERROR_POPUP(outputData.data);
+    return;
   }
 
-  if(outputData && Object.keys(outputData.data).length == 0){
-    SHOW_INFO_POPUP("No Entries Found!")
-    return
+  if (outputData && Object.keys(outputData.data).length == 0) {
+    SHOW_INFO_POPUP("No Entries Found!");
+    return;
   }
 
-  if(!outputData){
-    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG)
-    return
+  if (!outputData) {
+    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
+    return;
   }
- 
-  for(i=0;i<numGrids;i++){
+
+  for (i = 0; i < numGrids; i++) {
     // Add Header element
     const header = document.createElement("div");
     header.className = "heading";
     header.id = `${inputType}GridStatusText_${i}`;
     header.style.marginTop = "10px";
-    popup.insertBefore(header,buttonRow)
+    popup.insertBefore(header, buttonRow);
 
     // Add Table
 
     const container = document.createElement("div");
-    console.log(`Creating container with ID ${inputType}GridContainer_${i}`)
 
     container.id = `${inputType}GridContainer_${i}`;
 
     container.classList.add(
-        "collection-table-container",
-        "scrollable-content-table"
+      "collection-table-container",
+      "scrollable-content-table",
     );
 
     // Avoid style string
     container.style.marginTop = "10px";
-
 
     // TABLE
     const table = document.createElement("table");
@@ -705,10 +893,16 @@ async function openFinanceWindow() {
 
     container.appendChild(table);
 
-    popup.insertBefore(container,buttonRow)
+    popup.insertBefore(container, buttonRow);
 
-    let totalRows = populateActionGrid(inputType,`Finance Approval Stage`,columnNames,outputData.data,i)
-    let gridHeaderRow = document.getElementById(`${inputType}GridTHRow_${i}`)
+    let totalRows = populateActionGrid(
+      inputType,
+      `Finance Approval Stage`,
+      columnNames,
+      outputData.data,
+      i,
+    );
+    let gridHeaderRow = document.getElementById(`${inputType}GridTHRow_${i}`);
 
     extraColumns.forEach((column) => {
       const th = document.createElement("th");
@@ -717,8 +911,8 @@ async function openFinanceWindow() {
       gridHeaderRow.appendChild(th);
     });
 
-    for(j=0;j<totalRows;j++){
-      let row = document.getElementById(`${inputType}GridTRow_${i}_${j}`)
+    for (j = 0; j < totalRows; j++) {
+      let row = document.getElementById(`${inputType}GridTRow_${i}_${j}`);
 
       // Create ONE td
       const actionTd = document.createElement("td");
@@ -740,8 +934,8 @@ async function openFinanceWindow() {
       approveBtn.textContent = "Approve";
 
       approveBtn.addEventListener("click", () => {
-        authRoles.includes(selectedRole) ?
-          approveStudent(
+        authRoles.includes(selectedRole)
+          ? approveStudent(
               row.dataset.name.split("_")[1],
               row.dataset.name.split("_")[2],
               parent_popup.id,
@@ -749,16 +943,28 @@ async function openFinanceWindow() {
               `Approving the application for: ${row.dataset.name.split("_")[2]}`,
               "Admission approved upon fee receipt!",
               STATUS_CONSTANT.AdmissionPending,
-              chklistItemMap
-          ) : unauthPopup();
+              chklistItemMap,
+            )
+          : unauthPopup();
       });
 
       viewdBtn.addEventListener("click", () => {
-          const result = buildFieldValueGridMap(row.dataset.name.split("_")[1],outputData.data,inputColumnsForView)
-          const gridData = result.gridData
-          const columns = result.columns
+        const result = buildFieldValueGridMap(
+          row.dataset.name.split("_")[1],
+          outputData.data,
+          inputColumnsForView,
+        );
+        const gridData = result.gridData;
+        const columns = result.columns;
 
-          SHOW_CONFIRMATION_GRID_POPUP(gridData,columns,CLOSE_CONFIRMATION_GRID_POPUP,"Ok","Back","Student Details")
+        SHOW_CONFIRMATION_GRID_POPUP(
+          gridData,
+          columns,
+          CLOSE_CONFIRMATION_GRID_POPUP,
+          "Ok",
+          "Back",
+          "Student Details",
+        );
       });
 
       // Append buttons to div
@@ -768,7 +974,7 @@ async function openFinanceWindow() {
       actionTd.appendChild(cellDiv);
 
       // Append td to row
-      row.appendChild(actionTd);  
+      row.appendChild(actionTd);
     }
   }
 
@@ -776,60 +982,83 @@ async function openFinanceWindow() {
   SHOW_SPECIFIC_DIV(parent_popup.id);
 }
 
-async function openApprovedRegistrationWindow(){
-  let authRoles = [ADMIN_ROLES.Admission,ADMIN_ROLES.Exam,ADMIN_ROLES.Super]
-  let columnNames = ["Current Stage","Student Name","Father's Name","Father's Contact Number"]
-  let inputColumnsForView = ["Unique ID","Registration Date","Current Stage","Test Date","Student Name", "Student's Aadhar Number", "Student's DOB", "Student's Age", "Father's Name", "Father's Contact Number", "Mother's Name", "Mother's Contact Number", "Email", "Desired Class", "Eligible for Class", "Hostel Required", "Spiritual Mentor's Name", "Spiritual Mentor's Contact", "ISKCON Temple"]
-  let extraColumns = ["Action"]
-  const parent_popup = document.getElementById("approvedUsersGridPopup")
-  const popup = document.getElementById("approvedUsersGridSubPopup")
+async function openApprovedRegistrationWindow() {
+  let authRoles = [ADMIN_ROLES.Admission, ADMIN_ROLES.Exam, ADMIN_ROLES.Super];
+  let columnNames = [
+    "Current Stage",
+    "Student Name",
+    "Father's Name",
+    "Father's Contact Number",
+  ];
+  let inputColumnsForView = [
+    "Unique ID",
+    "Registration Date",
+    "Current Stage",
+    "Test Date",
+    "Student Name",
+    "Student's Aadhar Number",
+    "Student's DOB",
+    "Student's Age",
+    "Father's Name",
+    "Father's Contact Number",
+    "Mother's Name",
+    "Mother's Contact Number",
+    "Email",
+    "Desired Class",
+    "Eligible for Class",
+    "Hostel Required",
+    "Spiritual Mentor's Name",
+    "Spiritual Mentor's Contact",
+    "ISKCON Temple",
+  ];
+  let extraColumns = ["Action"];
+  const parent_popup = document.getElementById("approvedUsersGridPopup");
+  const popup = document.getElementById("approvedUsersGridSubPopup");
   const buttonRow = popup.querySelector(".button-row");
-  const inputType = "All"
-  const numGrids = 1
-  let i,j
+  const inputType = "All";
+  const numGrids = 1;
+  let i, j;
   const outputData = await CALL_API(
     API_TYPE_CONSTANT.GET_REGISTRATIONS,
-    inputType
+    inputType,
   );
 
   if (typeof outputData?.data === "string") {
-    SHOW_ERROR_POPUP(outputData.data)
-    return
+    SHOW_ERROR_POPUP(outputData.data);
+    return;
   }
 
-  if(outputData && Object.keys(outputData.data).length == 0){
-    SHOW_INFO_POPUP("No Entries Found!")
-    return
+  if (outputData && Object.keys(outputData.data).length == 0) {
+    SHOW_INFO_POPUP("No Entries Found!");
+    return;
   }
 
-  if(!outputData){
-    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG)
-    return
+  if (!outputData) {
+    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
+    return;
   }
- 
-  for(i=0;i<numGrids;i++){
+
+  for (i = 0; i < numGrids; i++) {
     // Add Header element
     const header = document.createElement("div");
     header.className = "heading";
     header.id = `${inputType}GridStatusText_${i}`;
     header.style.marginTop = "10px";
-    popup.insertBefore(header,buttonRow)
+    popup.insertBefore(header, buttonRow);
 
     // Add Table
 
     const container = document.createElement("div");
-    console.log(`Creating container with ID ${inputType}GridContainer_${i}`)
 
     container.id = `${inputType}GridContainer_${i}`;
 
     container.classList.add(
-        "collection-table-container",
-        "scrollable-content-table"
+      "collection-table-container",
+      "scrollable-content-table",
     );
 
     // Avoid style string
     container.style.marginTop = "10px";
-
 
     // TABLE
     const table = document.createElement("table");
@@ -851,10 +1080,16 @@ async function openApprovedRegistrationWindow(){
 
     container.appendChild(table);
 
-    popup.insertBefore(container,buttonRow)
+    popup.insertBefore(container, buttonRow);
 
-    let totalRows = populateActionGrid(inputType,`Approved Registrations`,columnNames,outputData.data,i)
-    let gridHeaderRow = document.getElementById(`${inputType}GridTHRow_${i}`)
+    let totalRows = populateActionGrid(
+      inputType,
+      `Approved Registrations`,
+      columnNames,
+      outputData.data,
+      i,
+    );
+    let gridHeaderRow = document.getElementById(`${inputType}GridTHRow_${i}`);
 
     extraColumns.forEach((column) => {
       const th = document.createElement("th");
@@ -863,8 +1098,8 @@ async function openApprovedRegistrationWindow(){
       gridHeaderRow.appendChild(th);
     });
 
-    for(j=0;j<totalRows;j++){
-      let row = document.getElementById(`${inputType}GridTRow_${i}_${j}`)
+    for (j = 0; j < totalRows; j++) {
+      let row = document.getElementById(`${inputType}GridTRow_${i}_${j}`);
 
       // Create ONE td
       const actionTd = document.createElement("td");
@@ -886,23 +1121,35 @@ async function openApprovedRegistrationWindow(){
       rejectBtn.textContent = "Cancel";
 
       rejectBtn.addEventListener("click", () => {
-        authRoles.includes(selectedRole) ?
-          rejectStudent(
+        authRoles.includes(selectedRole)
+          ? rejectStudent(
               row.dataset.name.split("_")[1],
               row.dataset.name.split("_")[2],
               parent_popup.id,
               row,
               "Reason for Cancellation",
-              "Cancelled"
-          ) : unauthPopup();
-      })
+              "Cancelled",
+            )
+          : unauthPopup();
+      });
 
       viewdBtn.addEventListener("click", () => {
-          const result = buildFieldValueGridMap(row.dataset.name.split("_")[1],outputData.data,inputColumnsForView)
-          const gridData = result.gridData
-          const columns = result.columns
+        const result = buildFieldValueGridMap(
+          row.dataset.name.split("_")[1],
+          outputData.data,
+          inputColumnsForView,
+        );
+        const gridData = result.gridData;
+        const columns = result.columns;
 
-          SHOW_CONFIRMATION_GRID_POPUP(gridData,columns,CLOSE_CONFIRMATION_GRID_POPUP,"Ok","Back","Student Details")
+        SHOW_CONFIRMATION_GRID_POPUP(
+          gridData,
+          columns,
+          CLOSE_CONFIRMATION_GRID_POPUP,
+          "Ok",
+          "Back",
+          "Student Details",
+        );
       });
 
       // Append buttons to div
@@ -912,109 +1159,114 @@ async function openApprovedRegistrationWindow(){
       actionTd.appendChild(cellDiv);
 
       // Append td to row
-      row.appendChild(actionTd);  
+      row.appendChild(actionTd);
     }
   }
 
   // Show the parent popup
-  SHOW_SPECIFIC_DIV(parent_popup.id)
+  SHOW_SPECIFIC_DIV(parent_popup.id);
 }
 
-async function assignTestDate(assignedDates){
-  const response = await CALL_API(API_TYPE_CONSTANT.ASSIGN_DATES, {assignMap : assignedDates, user: selectedUser});
-     
-  if(response){
-    if(!response.data.includes("Done")){
-      SHOW_ERROR_POPUP(response.data)
-    }
-    else{
-      SHOW_SUCCESS_POPUP(`Test Dates assigned Successfully!`)
-      SHOW_SPECIFIC_DIV("adminMenuPopup")
-    }
-  }
-  else
-    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
+async function assignTestDate(assignedDates) {
+  const response = await CALL_API(API_TYPE_CONSTANT.ASSIGN_DATES, {
+    assignMap: assignedDates,
+    user: selectedUser,
+  });
 
-  console.log(response);
+  if (response) {
+    if (!response.data.includes("Done")) {
+      SHOW_ERROR_POPUP(response.data);
+    } else {
+      SHOW_SUCCESS_POPUP(`Test Dates assigned Successfully!`);
+      SHOW_SPECIFIC_DIV("adminMenuPopup");
+    }
+  } else SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
 }
 
-function rejectStudent(rowNum,studentName,id,rowTBR,placeholder,action){
+function rejectStudent(rowNum, studentName, id, rowTBR, placeholder, action) {
   // Show popup
-  const backButton = document.getElementById("rejectBackButton")
-  const submitButton = document.getElementById("rejectSubmitButton")
-  console.log(`Showing rejection popup for: ${studentName} at row: ${rowNum}`)
-  const rejectReasonHeading = document.getElementById("rejectStatusText")
-  rejectReasonHeading.textContent = `Please enter a valid reason for removing: ${studentName}`
-  const rejReason = document.getElementById("rejectReason")
-  const rejReasonErr = document.getElementById("rejectReasonError")
-  rejReason.value = ""
-  rejReasonErr.innerHTML = ""
-  rejReason.placeholder = placeholder
+  const backButton = document.getElementById("rejectBackButton");
+  const submitButton = document.getElementById("rejectSubmitButton");
+  const rejectReasonHeading = document.getElementById("rejectStatusText");
+  rejectReasonHeading.textContent = `Please enter a valid reason for removing: ${studentName}`;
+  const rejReason = document.getElementById("rejectReason");
+  const rejReasonErr = document.getElementById("rejectReasonError");
+  rejReason.value = "";
+  rejReasonErr.innerHTML = "";
+  rejReason.placeholder = placeholder;
 
-  SHOW_SPECIFIC_DIV("rejectPopup")
+  SHOW_SPECIFIC_DIV("rejectPopup");
 
   backButton.onclick = () => {
-      HidePopup("rejectPopup")
-      SHOW_SPECIFIC_DIV(id)
+    HidePopup("rejectPopup");
+    SHOW_SPECIFIC_DIV(id);
   };
 
   submitButton.onclick = async () => {
-      const response = await CALL_API(API_TYPE_CONSTANT.UPDATE, {row : rowNum, user: selectedUser, comment: rejReason.value.trim(), action: action});
-     
-      if(response){
-        if(!response.data.includes("Done")){
-          SHOW_ERROR_POPUP(response.data)
-        }
-        else{
-          SHOW_SUCCESS_POPUP(`${studentName} Removed Successfully!`)
-          rowTBR.remove()
-          HidePopup("rejectPopup")
-          SHOW_SPECIFIC_DIV(id)
-        }
+    const response = await CALL_API(API_TYPE_CONSTANT.UPDATE, {
+      row: rowNum,
+      user: selectedUser,
+      comment: rejReason.value.trim(),
+      action: action,
+    });
+
+    if (response) {
+      if (!response.data.includes("Done")) {
+        SHOW_ERROR_POPUP(response.data);
+      } else {
+        SHOW_SUCCESS_POPUP(`${studentName} Removed Successfully!`);
+        rowTBR.remove();
+        HidePopup("rejectPopup");
+        SHOW_SPECIFIC_DIV(id);
       }
-      else
-        SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
-    
-      console.log(response);
+    } else SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
   };
 }
 
-function approveStudent(rowNum,studentName,id,rowTBR,header,comment,action,chklistItemMap){
+function approveStudent(
+  rowNum,
+  studentName,
+  id,
+  rowTBR,
+  header,
+  comment,
+  action,
+  chklistItemMap,
+) {
   // Show popup
-  const backButton = document.getElementById("approveBackButton")
-  const submitButton = document.getElementById("approveSubmitButton")
-  console.log(`Showing approval popup for: ${studentName} at row: ${rowNum}`)
-  const approveReasonHeading = document.getElementById("approveStatusText")
-  approveReasonHeading.textContent = header
-  
+  const backButton = document.getElementById("approveBackButton");
+  const submitButton = document.getElementById("approveSubmitButton");
+  const approveReasonHeading = document.getElementById("approveStatusText");
+  approveReasonHeading.textContent = header;
+
   renderChecklist(chklistItemMap);
-  submitButton.disabled = true
+  submitButton.disabled = true;
 
-  SHOW_SPECIFIC_DIV("approvePopup")
+  SHOW_SPECIFIC_DIV("approvePopup");
 
   backButton.onclick = () => {
-      HidePopup("approvePopup")
-      SHOW_SPECIFIC_DIV(id)
+    HidePopup("approvePopup");
+    SHOW_SPECIFIC_DIV(id);
   };
 
   submitButton.onclick = async () => {
-      const response = await CALL_API(API_TYPE_CONSTANT.UPDATE, {row : rowNum, user: selectedUser, comment: comment, action: action});
-     
-      if(response){
-        if(!response.data.includes("Done")){
-          SHOW_ERROR_POPUP(response.data)
-        }
-        else{
-          SHOW_SUCCESS_POPUP(`${studentName} Approved Successfully!`)
-          rowTBR.remove()
-          HidePopup("approvePopup")
-          SHOW_SPECIFIC_DIV(id)
-        }
+    const response = await CALL_API(API_TYPE_CONSTANT.UPDATE, {
+      row: rowNum,
+      user: selectedUser,
+      comment: comment,
+      action: action,
+    });
+
+    if (response) {
+      if (!response.data.includes("Done")) {
+        SHOW_ERROR_POPUP(response.data);
+      } else {
+        SHOW_SUCCESS_POPUP(`${studentName} Approved Successfully!`);
+        rowTBR.remove();
+        HidePopup("approvePopup");
+        SHOW_SPECIFIC_DIV(id);
       }
-      else
-        SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
-    
-      console.log(response);
+    } else SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
   };
 }
 
@@ -1024,7 +1276,7 @@ function renderChecklist(items) {
   // Clear existing
   container.innerHTML = "";
 
-  items.forEach(item => {
+  items.forEach((item) => {
     const wrapper = document.createElement("div");
     wrapper.className = "checkbox-label";
 
@@ -1044,127 +1296,129 @@ function renderChecklist(items) {
   });
 }
 
-async function openScheduledTestsWindow(){
-  const parent_popup = document.getElementById("pendingTestsSubGridPopup")
-  const inputType = STATUS_CONSTANT.UploadMarks
-  let i
-  testDatesMap = {}
-  testDatesArr = []
-  testDatesClassMap = {}
+async function openScheduledTestsWindow() {
+  const parent_popup = document.getElementById("pendingTestsSubGridPopup");
+  const inputType = STATUS_CONSTANT.UploadMarks;
+  let i;
+  testDatesMap = {};
+  testDatesArr = [];
+  testDatesClassMap = {};
 
   const outputData = await CALL_API(
     API_TYPE_CONSTANT.GET_REGISTRATIONS,
-    inputType
+    inputType,
   );
 
   if (typeof outputData?.data === "string") {
-    SHOW_ERROR_POPUP(outputData.data)
-    return
+    SHOW_ERROR_POPUP(outputData.data);
+    return;
   }
 
-  if(outputData && Object.keys(outputData.data).length == 0){
-    SHOW_INFO_POPUP("No Entries Found!")
-    return
+  if (outputData && Object.keys(outputData.data).length == 0) {
+    SHOW_INFO_POPUP("No Entries Found!");
+    return;
   }
 
-  if(!outputData){
-    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG)
-    return
+  if (!outputData) {
+    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
+    return;
   }
 
-  await getTestDates()
+  await getTestDates();
 
-  for(i in outputData.data){
-    if(testDatesMap[outputData.data[i]["Test Date"]] == null){
-      testDatesArr.push(outputData.data[i]["Test Date"])
-      testDatesMap[outputData.data[i]["Test Date"]] = {}
-      testDatesClassMap[outputData.data[i]["Test Date"]] = {}
+  for (i in outputData.data) {
+    if (testDatesMap[outputData.data[i]["Test Date"]] == null) {
+      testDatesArr.push(outputData.data[i]["Test Date"]);
+      testDatesMap[outputData.data[i]["Test Date"]] = {};
+      testDatesClassMap[outputData.data[i]["Test Date"]] = {};
     }
-    console.log(outputData.data[i])
-    testDatesMap[outputData.data[i]["Test Date"]][i] = outputData.data[i]
+    testDatesMap[outputData.data[i]["Test Date"]][i] = outputData.data[i];
 
-    if(testDatesClassMap[outputData.data[i]["Test Date"]][outputData.data[i]["Eligible for Class"]] == null)
-      testDatesClassMap[outputData.data[i]["Test Date"]][outputData.data[i]["Eligible for Class"]] = {
-        "Class Name" : outputData.data[i]["Eligible for Class"],
-        "New Tests" : 0,
-        "Repeat Tests": 0
+    if (
+      testDatesClassMap[outputData.data[i]["Test Date"]][
+        outputData.data[i]["Eligible for Class"]
+      ] == null
+    )
+      testDatesClassMap[outputData.data[i]["Test Date"]][
+        outputData.data[i]["Eligible for Class"]
+      ] = {
+        "Class Name": outputData.data[i]["Eligible for Class"],
+        "New Tests": 0,
+        "Repeat Tests": 0,
       };
 
-    if(testDatesMap[outputData.data[i]["Test Date"]][i]["Test Marks"] != "" && (testDatesMap[outputData.data[i]["Test Date"]][i]["Desired Class"] == testDatesMap[outputData.data[i]["Test Date"]][i]["Eligible for Class"]))
-    {
-      console.log(`Marking red row for ${testDatesMap[outputData.data[i]["Test Date"]][i]["Student Name"]}`)
-      testDatesMap[outputData.data[i]["Test Date"]][i]["red"] = 1
-      testDatesClassMap[outputData.data[i]["Test Date"]][outputData.data[i]["Eligible for Class"]]["Repeat Tests"]+=1
-    }
-    else
-      testDatesClassMap[outputData.data[i]["Test Date"]][outputData.data[i]["Eligible for Class"]]["New Tests"]+=1;
+    if (
+      testDatesMap[outputData.data[i]["Test Date"]][i]["Test Marks"] != "" &&
+      testDatesMap[outputData.data[i]["Test Date"]][i]["Desired Class"] ==
+        testDatesMap[outputData.data[i]["Test Date"]][i]["Eligible for Class"]
+    ) {
+      testDatesMap[outputData.data[i]["Test Date"]][i]["red"] = 1;
+      testDatesClassMap[outputData.data[i]["Test Date"]][
+        outputData.data[i]["Eligible for Class"]
+      ]["Repeat Tests"] += 1;
+    } else
+      testDatesClassMap[outputData.data[i]["Test Date"]][
+        outputData.data[i]["Eligible for Class"]
+      ]["New Tests"] += 1;
   }
 
   testDatesArr.sort((a, b) => {
-
     if (a === "Unscheduled") return -1;
     if (b === "Unscheduled") return 1;
 
     return a.localeCompare(b);
   });
 
-  console.log("Dates:")
-  console.log(testDatesArr)
-  console.log(testDatesMap)
-  console.log(testDatesClassMap)
-
   // Show the parent popup
   SHOW_SPECIFIC_DIV(parent_popup.id);
 }
 
-function openStudentScheduledTestsWindow(){
-  let authRoles = [ADMIN_ROLES.Admission,ADMIN_ROLES.Exam,ADMIN_ROLES.Super]
-  let columnNames = ["Student Name","Eligible for Class"]
-  let extraColumns = ["Test Date"]
-  const parent_popup = document.getElementById("pendingStudentTestsGridPopup")
-  const popup = document.getElementById("pendingStudentTestsGridSubPopup")
+function openStudentScheduledTestsWindow() {
+  let authRoles = [ADMIN_ROLES.Admission, ADMIN_ROLES.Exam, ADMIN_ROLES.Super];
+  let columnNames = ["Student Name", "Eligible for Class"];
+  let extraColumns = ["Test Date"];
+  const parent_popup = document.getElementById("pendingStudentTestsGridPopup");
+  const popup = document.getElementById("pendingStudentTestsGridSubPopup");
   const buttonRow = popup.querySelector(".button-row");
-  const inputType = STATUS_CONSTANT.UploadMarks
-  let i,j
-  let assignedDates = new Map()
-  let assignedDatesData = []
-  let assignedDatesDataIndex = {}
-  let submitButton = document.getElementById("pendingStudentTestsSubmitBtn")
+  const inputType = STATUS_CONSTANT.UploadMarks;
+  let i, j;
+  let assignedDates = new Map();
+  let assignedDatesData = [];
+  let assignedDatesDataIndex = {};
+  let submitButton = document.getElementById("pendingStudentTestsSubmitBtn");
 
   //Removing all elements or cleanup
   const heading = popup.querySelector(".heading");
 
   let current = heading.nextElementSibling;
 
-  while(current && current !== buttonRow){
-      const next = current.nextElementSibling;
-      current.remove();
-      current = next;
+  while (current && current !== buttonRow) {
+    const next = current.nextElementSibling;
+    current.remove();
+    current = next;
   }
 
-  for(i=0;i<testDatesArr.length;i++){
+  for (i = 0; i < testDatesArr.length; i++) {
     // Add Header element
     const header = document.createElement("div");
     header.className = "heading";
     header.id = `${inputType}StudentGridStatusText_${i}`;
     header.style.marginTop = "10px";
-    popup.insertBefore(header,buttonRow)
+    popup.insertBefore(header, buttonRow);
 
     // Add Table
 
     const container = document.createElement("div");
-    console.log(`Creating container with ID ${inputType}StudentGridContainer_${i}`)
 
     container.id = `${inputType}StudentGridContainer_${i}`;
 
     container.classList.add(
-        "collection-table-container",
-        "scrollable-content-table"
+      "collection-table-container",
+      "scrollable-content-table",
     );
 
     // Avoid style string
     container.style.marginTop = "10px";
-
 
     // TABLE
     const table = document.createElement("table");
@@ -1174,7 +1428,6 @@ function openStudentScheduledTestsWindow(){
     const thead = document.createElement("thead");
     thead.id = `${inputType}StudentGridTHead_${i}`;
     thead.classList.add("table-header");
-
 
     // TBODY
     const tbody = document.createElement("tbody");
@@ -1187,10 +1440,21 @@ function openStudentScheduledTestsWindow(){
 
     container.appendChild(table);
 
-    popup.insertBefore(container,buttonRow)
+    popup.insertBefore(container, buttonRow);
 
-    let totalRows = populateActionGrid(`${inputType}Student`,(testDatesArr[i] == "Unscheduled" ? "Unscheduled" : `Test Date: ${convertDate(testDatesArr[i])}`) + ` (${Object.keys(testDatesMap[testDatesArr[i]]).length})`,columnNames,testDatesMap[testDatesArr[i]],i)
-    let gridHeaderRow = document.getElementById(`${inputType}StudentGridTHRow_${i}`)
+    let totalRows = populateActionGrid(
+      `${inputType}Student`,
+      (testDatesArr[i] == "Unscheduled"
+        ? "Unscheduled"
+        : `Test Date: ${convertDate(testDatesArr[i])}`) +
+        ` (${Object.keys(testDatesMap[testDatesArr[i]]).length})`,
+      columnNames,
+      testDatesMap[testDatesArr[i]],
+      i,
+    );
+    let gridHeaderRow = document.getElementById(
+      `${inputType}StudentGridTHRow_${i}`,
+    );
 
     extraColumns.forEach((column) => {
       const th = document.createElement("th");
@@ -1199,72 +1463,63 @@ function openStudentScheduledTestsWindow(){
       gridHeaderRow.appendChild(th);
     });
 
-    for(j=0;j<totalRows;j++){
-      let row = document.getElementById(`${inputType}StudentGridTRow_${i}_${j}`)
+    for (j = 0; j < totalRows; j++) {
+      let row = document.getElementById(
+        `${inputType}StudentGridTRow_${i}_${j}`,
+      );
 
       //Add test date
       const datetd = document.createElement("td");
 
       // Create date input
       const dateInput = document.createElement("select");
-      
+
       // Optional → attach user id
       dateInput.id = `${inputType}StudentTestDate_${i}_${j}_${row.dataset.name.split("_")[1]}`;
 
       // Listen for change
       dateInput.addEventListener("change", (e) => {
-        if(!authRoles.includes(selectedRole))
-          return;
+        if (!authRoles.includes(selectedRole)) return;
 
-          const parts = row.dataset.name?.split("_") || [];
-          const key = parts[1];
-          const selectedDate = e.target.value;
+        const parts = row.dataset.name?.split("_") || [];
+        const key = parts[1];
+        const selectedDate = e.target.value;
 
-          console.log(`Inside date selector trigger! - ${selectedDate}`)
-          
-          if(selectedDate === "")
-          {
-            if(assignedDates[key] !== null)
-              delete assignedDates[key];
-            
-            // Remove from assignedDatesData if exists
-            if (assignedDatesDataIndex[key] !== null) 
-            {
-              const removeIndex = assignedDatesDataIndex[key];
+        if (selectedDate === "") {
+          if (assignedDates[key] !== null) delete assignedDates[key];
 
-              // Remove item from array
-              assignedDatesData.splice(removeIndex, 1);
+          // Remove from assignedDatesData if exists
+          if (assignedDatesDataIndex[key] !== null) {
+            const removeIndex = assignedDatesDataIndex[key];
 
-              // Remove index entry
-              delete assignedDatesDataIndex[key];
+            // Remove item from array
+            assignedDatesData.splice(removeIndex, 1);
 
-              // Rebuild index map because array shifted
-              Object.keys(assignedDatesDataIndex).forEach(k => {
-                if (assignedDatesDataIndex[k] > removeIndex) {
-                  assignedDatesDataIndex[k]--;
-                }
-              });
-            }
+            // Remove index entry
+            delete assignedDatesDataIndex[key];
 
-            console.log("Removed test date for:", key);
-          }
-          else{
-              assignedDates[row.dataset.name.split("_")[1]] = selectedDate
-
-              if(assignedDatesDataIndex[key] == null){
-                assignedDatesDataIndex[key] = assignedDatesData.length
-                assignedDatesData.push({});
+            // Rebuild index map because array shifted
+            Object.keys(assignedDatesDataIndex).forEach((k) => {
+              if (assignedDatesDataIndex[k] > removeIndex) {
+                assignedDatesDataIndex[k]--;
               }
-
-              assignedDatesData[assignedDatesDataIndex[key]] = {
-                sname: row.dataset.name.split("_")[2],
-                testDate: selectedDate
-              };
-
-              console.log("Assign test date:", row.dataset.name.split("_")[1], selectedDate);
+            });
           }
-         
-          submitButton.disabled = false   
+        } else {
+          assignedDates[row.dataset.name.split("_")[1]] = selectedDate;
+
+          if (assignedDatesDataIndex[key] == null) {
+            assignedDatesDataIndex[key] = assignedDatesData.length;
+            assignedDatesData.push({});
+          }
+
+          assignedDatesData[assignedDatesDataIndex[key]] = {
+            sname: row.dataset.name.split("_")[2],
+            testDate: selectedDate,
+          };
+        }
+
+        submitButton.disabled = false;
       });
 
       const dateErrorDiv = document.createElement("div");
@@ -1274,75 +1529,78 @@ function openStudentScheduledTestsWindow(){
       datetd.appendChild(dateInput);
       datetd.appendChild(dateErrorDiv);
       row.appendChild(datetd);
-      addDatesToDropdown(dateInput.id)
+      addDatesToDropdown(dateInput.id);
     }
   }
 
   submitButton.onclick = () => {
-    console.log("Final Dates:")
-    console.log(assignedDates)
+    const columns = [
+      {
+        displayName: "Student Name",
+        actualName: "sname",
+      },
+      {
+        displayName: "Test Date",
+        actualName: "testDate",
+      },
+    ];
 
-    const columns = [{
-      displayName: "Student Name", 
-      actualName: "sname"
-    },
-    {
-      displayName: "Test Date", 
-      actualName: "testDate"
-    }]
-
-    if(Object.keys(assignedDates).length > 0)
-      SHOW_CONFIRMATION_GRID_POPUP(assignedDatesData,columns,() => assignTestDate(assignedDates),"Submit","Edit","Verify Details!");
-    else
-      SHOW_INFO_POPUP("Select at least one entry to edit.");
+    if (Object.keys(assignedDates).length > 0)
+      SHOW_CONFIRMATION_GRID_POPUP(
+        assignedDatesData,
+        columns,
+        () => assignTestDate(assignedDates),
+        "Submit",
+        "Edit",
+        "Verify Details!",
+      );
+    else SHOW_INFO_POPUP("Select at least one entry to edit.");
   };
 
   // Show the parent popup
   SHOW_SPECIFIC_DIV(parent_popup.id);
 }
 
-function openClassScheduledTestsWindow(){
-  let columnNames = ["Class Name","New Tests","Repeat Tests"]
-  const parent_popup = document.getElementById("pendingClassTestsGridPopup")
-  const popup = document.getElementById("pendingClassTestsGridSubPopup")
+function openClassScheduledTestsWindow() {
+  let columnNames = ["Class Name", "New Tests", "Repeat Tests"];
+  const parent_popup = document.getElementById("pendingClassTestsGridPopup");
+  const popup = document.getElementById("pendingClassTestsGridSubPopup");
   const buttonRow = popup.querySelector(".button-row");
-  const inputType = STATUS_CONSTANT.UploadMarks
-  let i
+  const inputType = STATUS_CONSTANT.UploadMarks;
+  let i;
 
   //Removing all elements or cleanup
   const heading = popup.querySelector(".heading");
 
   let current = heading.nextElementSibling;
 
-  while(current && current !== buttonRow){
-      const next = current.nextElementSibling;
-      current.remove();
-      current = next;
+  while (current && current !== buttonRow) {
+    const next = current.nextElementSibling;
+    current.remove();
+    current = next;
   }
 
-  for(i=0;i<testDatesArr.length;i++){
+  for (i = 0; i < testDatesArr.length; i++) {
     // Add Header element
     const header = document.createElement("div");
     header.className = "heading";
     header.id = `${inputType}ClassGridStatusText_${i}`;
     header.style.marginTop = "10px";
-    popup.insertBefore(header,buttonRow)
+    popup.insertBefore(header, buttonRow);
 
     // Add Table
 
     const container = document.createElement("div");
-    console.log(`Creating container with ID ${inputType}ClassGridContainer_${i}`)
 
     container.id = `${inputType}ClassGridContainer_${i}`;
 
     container.classList.add(
-        "collection-table-container",
-        "scrollable-content-table"
+      "collection-table-container",
+      "scrollable-content-table",
     );
 
     // Avoid style string
     container.style.marginTop = "10px";
-
 
     // TABLE
     const table = document.createElement("table");
@@ -1352,7 +1610,6 @@ function openClassScheduledTestsWindow(){
     const thead = document.createElement("thead");
     thead.id = `${inputType}ClassGridTHead_${i}`;
     thead.classList.add("table-header");
-
 
     // TBODY
     const tbody = document.createElement("tbody");
@@ -1365,103 +1622,106 @@ function openClassScheduledTestsWindow(){
 
     container.appendChild(table);
 
-    popup.insertBefore(container,buttonRow)
+    popup.insertBefore(container, buttonRow);
 
-    populateActionGrid(`${inputType}Class`,(testDatesArr[i] == "Unscheduled" ? "Unscheduled" : `Test Date: ${convertDate(testDatesArr[i])}`) + ` (${Object.keys(testDatesMap[testDatesArr[i]]).length})`,columnNames,testDatesClassMap[testDatesArr[i]],i)
+    populateActionGrid(
+      `${inputType}Class`,
+      (testDatesArr[i] == "Unscheduled"
+        ? "Unscheduled"
+        : `Test Date: ${convertDate(testDatesArr[i])}`) +
+        ` (${Object.keys(testDatesMap[testDatesArr[i]]).length})`,
+      columnNames,
+      testDatesClassMap[testDatesArr[i]],
+      i,
+    );
   }
 
   // Show the parent popup
   SHOW_SPECIFIC_DIV(parent_popup.id);
 }
 
-async function openUploadMarksWindow(){
-  let authRoles = [ADMIN_ROLES.Exam,ADMIN_ROLES.Super]
+async function openUploadMarksWindow() {
+  let authRoles = [ADMIN_ROLES.Exam, ADMIN_ROLES.Super];
 
-  if(!authRoles.includes(selectedRole))
-  {
-    unauthPopup()
-    return
+  if (!authRoles.includes(selectedRole)) {
+    unauthPopup();
+    return;
   }
 
-  let columnNames = ["Student Name","Eligible for Class"]
-  let extraColumns = ["Action"]
-  const parent_popup = document.getElementById("uploadMarksGridPopup")
-  const popup = document.getElementById("uploadMarksGridSubPopup")
+  let columnNames = ["Student Name", "Eligible for Class"];
+  let extraColumns = ["Action"];
+  const parent_popup = document.getElementById("uploadMarksGridPopup");
+  const popup = document.getElementById("uploadMarksGridSubPopup");
   const buttonRow = popup.querySelector(".button-row");
-  const inputType = STATUS_CONSTANT.UploadMarks
-  let i,j
-  let testDatesMarksMap = {}
-  let testDatesMarksArr = []
+  const inputType = STATUS_CONSTANT.UploadMarks;
+  let i, j;
+  let testDatesMarksMap = {};
+  let testDatesMarksArr = [];
 
   const outputData = await CALL_API(
     API_TYPE_CONSTANT.GET_REGISTRATIONS,
-    inputType
+    inputType,
   );
 
   if (outputData?.status) {
-    if(Object.keys(outputData.data).length == 0){
-      SHOW_INFO_POPUP("No tests pending!")
-      return
+    if (Object.keys(outputData.data).length == 0) {
+      SHOW_INFO_POPUP("No tests pending!");
+      return;
     }
-  }
-  else {
-    SHOW_ERROR_POPUP(outputData.Err)
-    return
+  } else {
+    SHOW_ERROR_POPUP(outputData.Err);
+    return;
   }
 
-  for(i in outputData.data){
-    if(outputData.data[i]["Test Date"] == "Unscheduled" || new Date(outputData.data[i]["Test Date"]).getTime() > Date.now())
+  for (i in outputData.data) {
+    if (
+      outputData.data[i]["Test Date"] == "Unscheduled" ||
+      new Date(outputData.data[i]["Test Date"]).getTime() > Date.now()
+    )
       continue;
 
-    if(testDatesMarksMap[outputData.data[i]["Test Date"]] == null){
-      testDatesMarksArr.push(outputData.data[i]["Test Date"])
-      testDatesMarksMap[outputData.data[i]["Test Date"]] = {}
+    if (testDatesMarksMap[outputData.data[i]["Test Date"]] == null) {
+      testDatesMarksArr.push(outputData.data[i]["Test Date"]);
+      testDatesMarksMap[outputData.data[i]["Test Date"]] = {};
     }
-    console.log(outputData.data[i])
-    testDatesMarksMap[outputData.data[i]["Test Date"]][i] = outputData.data[i]
+    testDatesMarksMap[outputData.data[i]["Test Date"]][i] = outputData.data[i];
   }
 
   testDatesMarksArr.sort();
-
-  console.log("Dates:")
-  console.log(testDatesMarksArr)
-  console.log(testDatesMarksMap)
 
   //Removing all elements or cleanup
   const heading = popup.querySelector(".heading");
 
   let current = heading.nextElementSibling;
 
-  while(current && current !== buttonRow){
-      const next = current.nextElementSibling;
-      current.remove();
-      current = next;
+  while (current && current !== buttonRow) {
+    const next = current.nextElementSibling;
+    current.remove();
+    current = next;
   }
 
-  for(i=0;i<testDatesMarksArr.length;i++){
+  for (i = 0; i < testDatesMarksArr.length; i++) {
     // Add Header element
-    let dtStr = convertDate(testDatesMarksArr[i])
+    let dtStr = convertDate(testDatesMarksArr[i]);
     const header = document.createElement("div");
     header.className = "heading";
     header.id = `${inputType}GridStatusText_${i}`;
     header.style.marginTop = "10px";
-    popup.insertBefore(header,buttonRow)
+    popup.insertBefore(header, buttonRow);
 
     // Add Table
 
     const container = document.createElement("div");
-    console.log(`Creating container with ID ${inputType}GridContainer_${i}`)
 
     container.id = `${inputType}GridContainer_${i}`;
 
     container.classList.add(
-        "collection-table-container",
-        "scrollable-content-table"
+      "collection-table-container",
+      "scrollable-content-table",
     );
 
     // Avoid style string
     container.style.marginTop = "10px";
-
 
     // TABLE
     const table = document.createElement("table");
@@ -1471,7 +1731,6 @@ async function openUploadMarksWindow(){
     const thead = document.createElement("thead");
     thead.id = `${inputType}GridTHead_${i}`;
     thead.classList.add("table-header");
-
 
     // TBODY
     const tbody = document.createElement("tbody");
@@ -1484,10 +1743,16 @@ async function openUploadMarksWindow(){
 
     container.appendChild(table);
 
-    popup.insertBefore(container,buttonRow)
+    popup.insertBefore(container, buttonRow);
 
-    let totalRows = populateActionGrid(inputType,`Test Date: ${dtStr}`,columnNames,testDatesMarksMap[testDatesMarksArr[i]],i)
-    let gridHeaderRow = document.getElementById(`${inputType}GridTHRow_${i}`)
+    let totalRows = populateActionGrid(
+      inputType,
+      `Test Date: ${dtStr}`,
+      columnNames,
+      testDatesMarksMap[testDatesMarksArr[i]],
+      i,
+    );
+    let gridHeaderRow = document.getElementById(`${inputType}GridTHRow_${i}`);
 
     extraColumns.forEach((column) => {
       const th = document.createElement("th");
@@ -1496,37 +1761,52 @@ async function openUploadMarksWindow(){
       gridHeaderRow.appendChild(th);
     });
 
-    for(j=0;j<totalRows;j++){
-      let row = document.getElementById(`${inputType}GridTRow_${i}_${j}`)
-      let desiredClass = row.cells[1].textContent
-
-      console.log(`Found class: ${desiredClass}`)
+    for (j = 0; j < totalRows; j++) {
+      let row = document.getElementById(`${inputType}GridTRow_${i}_${j}`);
+      let desiredClass = row.cells[1].textContent;
 
       //Add marks button
       const marks = document.createElement("td");
-      
-        // Create button
+
+      // Create button
       const marksBtn = document.createElement("button");
-      if(!skipTestClasses.includes(desiredClass)){
+      if (!skipTestClasses.includes(desiredClass)) {
         marksBtn.className = "yellow";
         marksBtn.textContent = "Upload Marks";
-      }
-      else{
+      } else {
         marksBtn.className = "green";
         marksBtn.textContent = "Pass";
       }
 
       // Add click event (NEVER use inline onclick in modern JS)
       marksBtn.addEventListener("click", () => {
-        if(skipTestClasses.includes(desiredClass))
-          SHOW_CONFIRMATION_POPUP(`Are you sure to Pass the student: ${row.dataset.name.split("_")[2]}`,() => uploadTestMarks(dtStr,row.dataset.name.split("_")[1],row.dataset.name.split("_")[2],parent_popup.id,row,desiredClass));
+        if (skipTestClasses.includes(desiredClass))
+          SHOW_CONFIRMATION_POPUP(
+            `Are you sure to Pass the student: ${row.dataset.name.split("_")[2]}`,
+            () =>
+              uploadTestMarks(
+                dtStr,
+                row.dataset.name.split("_")[1],
+                row.dataset.name.split("_")[2],
+                parent_popup.id,
+                row,
+                desiredClass,
+              ),
+          );
         else
-          uploadTestMarks(dtStr,row.dataset.name.split("_")[1],row.dataset.name.split("_")[2],parent_popup.id,row,desiredClass);
+          uploadTestMarks(
+            dtStr,
+            row.dataset.name.split("_")[1],
+            row.dataset.name.split("_")[2],
+            parent_popup.id,
+            row,
+            desiredClass,
+          );
       });
 
       // Append button inside td
       marks.appendChild(marksBtn);
-      row.appendChild(marks); 
+      row.appendChild(marks);
     }
   }
 
@@ -1534,35 +1814,49 @@ async function openUploadMarksWindow(){
   SHOW_SPECIFIC_DIV(parent_popup.id);
 }
 
-async function uploadTestMarks(testDt,rowNum,studentName,id,rowTBR,desiredClass){
-  if(skipTestClasses.includes(desiredClass)){
-    await uploadMarksAndProceed(testDt,"pass",rowNum,"NA","","","NA",rowTBR,`Successfully passed the stage for: ${studentName}`)
-    return
+async function uploadTestMarks(
+  testDt,
+  rowNum,
+  studentName,
+  id,
+  rowTBR,
+  desiredClass,
+) {
+  if (skipTestClasses.includes(desiredClass)) {
+    await uploadMarksAndProceed(
+      testDt,
+      "pass",
+      rowNum,
+      "NA",
+      "",
+      "",
+      "NA",
+      rowTBR,
+      `Successfully passed the stage for: ${studentName}`,
+    );
+    return;
   }
 
-  await getTestDates()
+  await getTestDates();
 
-  let rejButton = document.getElementById("marksRejectBtn")
-  let subButton = document.getElementById("marksApproveBtn")
+  let rejButton = document.getElementById("marksRejectBtn");
+  let subButton = document.getElementById("marksApproveBtn");
 
-  let subjects = []
-  let i
+  let subjects = [];
+  let i;
 
   //Populating all subjects
 
-  for(i=0;i<fixedSubjects.length;i++)
-    subjects.push(fixedSubjects[i]);
+  for (i = 0; i < fixedSubjects.length; i++) subjects.push(fixedSubjects[i]);
 
-  for(i in floatingSubjects){
-    if(floatingSubjects[i].includes(desiredClass))
-      subjects.push(i);
+  for (i in floatingSubjects) {
+    if (floatingSubjects[i].includes(desiredClass)) subjects.push(i);
   }
 
-  subjects.sort()
+  subjects.sort();
 
-  console.log(`Showing Marks popup for: ${studentName} at row: ${rowNum} for subjects: ${subjects}`)
-
-  document.getElementById("uploadMarksHeading").textContent = `Marks for ${studentName} (${desiredClass})`;
+  document.getElementById("uploadMarksHeading").textContent =
+    `Marks for ${studentName} (${desiredClass})`;
 
   const form = document.getElementById("uploadMarksForm");
   form.replaceChildren();
@@ -1570,141 +1864,132 @@ async function uploadTestMarks(testDt,rowNum,studentName,id,rowTBR,desiredClass)
   form.addEventListener("input", (e) => {
     const input = e.target;
     const errorDiv = document.getElementById(`${input.id}Error`);
-    
-    if (input.type === "number"){
+
+    if (input.type === "number") {
       const val = Number(input.value);
 
-      if(input.value === ""){
-          errorDiv.textContent = "Please enter marks!";
-          return;
+      if (input.value === "") {
+        errorDiv.textContent = "Please enter marks!";
+        return;
       }
 
-      if(val < 0 || val > 100){
-          errorDiv.textContent = "Marks must be between 0 and 100%";
-          return;
+      if (val < 0 || val > 100) {
+        errorDiv.textContent = "Marks must be between 0 and 100%";
+        return;
       }
 
       errorDiv.textContent = "";
     }
 
-    if (input.type === "textarea"){
+    if (input.type === "textarea") {
       const val = Number(input.value);
 
-      if(input.value === "" || input.value.length < 10){
+      if (input.value === "" || input.value.length < 10) {
         errorDiv.textContent = "Please enter at least 10 characters!";
         return;
       }
 
       errorDiv.textContent = "";
-    }    
+    }
   });
 
   const fragment = document.createDocumentFragment();
 
-  subjects.forEach(subject => {
+  subjects.forEach((subject) => {
+    const safeId = `${rowNum}_${subject.replace(/\s+/g, "_")}`;
 
-      const safeId = `${rowNum}_${subject.replace(/\s+/g, "_")}`;
+    // Label
+    const label = document.createElement("label");
+    label.textContent = `${subject}`;
+    label.setAttribute("for", safeId);
+    label.classList.add("required");
 
-      // Label
-      const label = document.createElement("label");
-      label.textContent = `${subject}`;
-      label.setAttribute("for", safeId);
-      label.classList.add("required")
+    // Input
+    const input = document.createElement("input");
+    input.type = "number";
+    input.id = safeId;
+    input.name = safeId;
+    input.min = "0";
+    input.max = "100";
+    input.step = "0.01";
+    input.placeholder = "0-100%";
 
-      // Input
-      const input = document.createElement("input");
-      input.type = "number";
-      input.id = safeId;
-      input.name = safeId;
-      input.min = "0";
-      input.max = "100";
-      input.step = "0.01";
-      input.placeholder = "0-100%"
+    // ⭐ ERROR DIV
+    const errorDiv = document.createElement("div");
+    errorDiv.classList.add("error");
+    errorDiv.id = `${safeId}Error`;
 
-      // ⭐ ERROR DIV
-      const errorDiv = document.createElement("div");
-      errorDiv.classList.add("error");
-      errorDiv.id = `${safeId}Error`;
-
-      fragment.appendChild(label);
-      fragment.appendChild(input)
-      fragment.appendChild(errorDiv)
+    fragment.appendChild(label);
+    fragment.appendChild(input);
+    fragment.appendChild(errorDiv);
   });
 
   const labelComment = document.createElement("label");
   labelComment.textContent = `Comments`;
-  labelComment.classList.add("required")
+  labelComment.classList.add("required");
 
   const commentArea = document.createElement("textarea");
-  commentArea.rows = 2
-  commentArea.minlength = 10
-  commentArea.required = true
-  commentArea.id = "commentArea"
-  commentArea.placeholder = "Feedback/Rejection Comments"
+  commentArea.rows = 2;
+  commentArea.minlength = 10;
+  commentArea.required = true;
+  commentArea.id = "commentArea";
+  commentArea.placeholder = "Feedback/Rejection Comments";
 
   const texterrorDiv = document.createElement("div");
   texterrorDiv.classList.add("error");
   texterrorDiv.id = `commentAreaError`;
 
   fragment.appendChild(labelComment);
-  fragment.appendChild(commentArea)
-  fragment.appendChild(texterrorDiv)
+  fragment.appendChild(commentArea);
+  fragment.appendChild(texterrorDiv);
 
   const radio = document.createElement("div");
-  radio.classList.add("radio-group")
+  radio.classList.add("radio-group");
 
-  const radiolabel = document.createElement("label")
-  radiolabel.textContent = "Retest Required?"
-  radiolabel.classList.add("required")
-  radio.appendChild(radiolabel)
+  const radiolabel = document.createElement("label");
+  radiolabel.textContent = "Retest Required?";
+  radiolabel.classList.add("required");
+  radio.appendChild(radiolabel);
 
   const radioContent = document.createElement("div");
-  radioContent.classList.add("radio-content")
+  radioContent.classList.add("radio-content");
 
-  radioContent.appendChild(
-    createRadio(`${rowNum}_retestYes`, "retest", "Yes")
-  );
+  radioContent.appendChild(createRadio(`${rowNum}_retestYes`, "retest", "Yes"));
 
-  radioContent.appendChild(
-    createRadio(`${rowNum}_retestNo`, "retest", "No")
-  );
+  radioContent.appendChild(createRadio(`${rowNum}_retestNo`, "retest", "No"));
 
   const radioErrorDiv = document.createElement("div");
   radioErrorDiv.classList.add("error");
   radioErrorDiv.id = `retestError`;
 
-  radio.appendChild(radioContent)
-  radio.appendChild(radioErrorDiv)
+  radio.appendChild(radioContent);
+  radio.appendChild(radioErrorDiv);
 
-  fragment.appendChild(radio)
+  fragment.appendChild(radio);
 
   const hidden = document.createElement("div");
-  hidden.classList.add("scrollable-content")
-  hidden.id = `${rowNum}_retestHidden`
+  hidden.classList.add("scrollable-content");
+  hidden.id = `${rowNum}_retestHidden`;
   hidden.style.display = "none";
   hidden.style.paddingLeft = "0";
   hidden.style.paddingRight = "0";
 
-  const hiddenlabel = document.createElement("label")
-  hiddenlabel.textContent = "Retest Date"
-  hiddenlabel.classList.add("required")
+  const hiddenlabel = document.createElement("label");
+  hiddenlabel.textContent = "Retest Date";
+  hiddenlabel.classList.add("required");
 
-  hidden.appendChild(hiddenlabel)
+  hidden.appendChild(hiddenlabel);
 
   //Add test date
   const dateInput = document.createElement("select");
-  
+
   // Optional → attach user id
   dateInput.id = `${rowNum}_TestDate`;
   dateInput.required = true;
 
   // Listen for change
   dateInput.addEventListener("change", (e) => {
-
-      if(!validateSelect(e.target))
-        return;
-
-      console.log("Assign test date:", studentName, e.target.value);
+    if (!validateSelect(e.target)) return;
   });
 
   hidden.appendChild(dateInput);
@@ -1717,22 +2002,22 @@ async function uploadTestMarks(testDt,rowNum,studentName,id,rowTBR,desiredClass)
 
   // Add radio for reducing class
   const hiddenRadio = document.createElement("div");
-  hiddenRadio.classList.add("radio-group")
+  hiddenRadio.classList.add("radio-group");
 
-  const hiddenRadiolabel = document.createElement("label")
-  hiddenRadiolabel.textContent = `Degrade Eligible Class to: ${classNames[classNames.indexOf(desiredClass) - 1]}`
-  hiddenRadiolabel.classList.add("required")
-  hiddenRadio.appendChild(hiddenRadiolabel)
+  const hiddenRadiolabel = document.createElement("label");
+  hiddenRadiolabel.textContent = `Degrade Eligible Class to: ${classNames[classNames.indexOf(desiredClass) - 1]}`;
+  hiddenRadiolabel.classList.add("required");
+  hiddenRadio.appendChild(hiddenRadiolabel);
 
   const hiddenRadioContent = document.createElement("div");
-  hiddenRadioContent.classList.add("radio-content")
+  hiddenRadioContent.classList.add("radio-content");
 
   hiddenRadioContent.appendChild(
-    createRadio(`${rowNum}_degradeYes`, "degrade", "Yes")
+    createRadio(`${rowNum}_degradeYes`, "degrade", "Yes"),
   );
 
   hiddenRadioContent.appendChild(
-    createRadio(`${rowNum}_degradeNo`, "degrade", "No")
+    createRadio(`${rowNum}_degradeNo`, "degrade", "No"),
   );
 
   const hiddenRadioErrorDiv = document.createElement("div");
@@ -1740,221 +2025,291 @@ async function uploadTestMarks(testDt,rowNum,studentName,id,rowTBR,desiredClass)
   hiddenRadioErrorDiv.id = `degradeError`;
 
   hiddenRadioContent.addEventListener("change", (e) => {
-
     hiddenRadioErrorDiv.innerHTML = "";
   });
 
-  hiddenRadio.appendChild(hiddenRadioContent)
-  hiddenRadio.appendChild(hiddenRadioErrorDiv)
+  hiddenRadio.appendChild(hiddenRadioContent);
+  hiddenRadio.appendChild(hiddenRadioErrorDiv);
 
-  hidden.appendChild(hiddenRadio)
+  hidden.appendChild(hiddenRadio);
 
-  fragment.appendChild(hidden)
+  fragment.appendChild(hidden);
 
   radioContent.addEventListener("change", (e) => {
-
-    if(e.target.name !== "retest") return;
+    if (e.target.name !== "retest") return;
 
     dateErrorDiv.innerHTML = "";
     radioErrorDiv.innerHTML = "";
     dateInput.value = "";
     hiddenRadioErrorDiv.innerHTML = "";
 
-    form.querySelectorAll('input[name="degrade"]').forEach(r => r.checked = false);
+    form
+      .querySelectorAll('input[name="degrade"]')
+      .forEach((r) => (r.checked = false));
 
-    if(e.target.value === "Yes"){
-        hidden.style.display = "block";
-    }else{
-        hidden.style.display = "none";
+    if (e.target.value === "Yes") {
+      hidden.style.display = "block";
+    } else {
+      hidden.style.display = "none";
     }
   });
 
   form.appendChild(fragment);
-  addDatesToDropdown(dateInput.id)
+  addDatesToDropdown(dateInput.id);
 
   subButton.onclick = () => {
     let valid = validateAll(form.id);
-    
-    if(valid){
-      const result = buildFieldValueGrid(form.id)
-      const gridData = result.gridData;
-      const columns = result.columns
-      let marksStr = ""
-      let retestDate = ""
-      let feedback = ""
-      let degradeClass = ""
 
-      for(i=0;i<gridData.length;i++)
-      {
-        if(gridData[i]["field"] == "Retest Date")
+    if (valid) {
+      const result = buildFieldValueGrid(form.id);
+      const gridData = result.gridData;
+      const columns = result.columns;
+      let marksStr = "";
+      let retestDate = "";
+      let feedback = "";
+      let degradeClass = "";
+
+      for (i = 0; i < gridData.length; i++) {
+        if (gridData[i]["field"] == "Retest Date")
           retestDate = gridData[i]["value"];
-        else if(!gridData[i]["field"].includes("Retest") && !gridData[i]["field"].includes("Degrade"))
-        {
-          if(gridData[i]["field"].includes("Comment"))
+        else if (
+          !gridData[i]["field"].includes("Retest") &&
+          !gridData[i]["field"].includes("Degrade")
+        ) {
+          if (gridData[i]["field"].includes("Comment"))
             feedback = gridData[i]["value"];
           else
-            marksStr+=`${gridData[i]["field"]} - ${gridData[i]["value"]}%\n`;
-        }
-        else if(gridData[i]["field"].includes("Degrade") && gridData[i]["value"] == "Yes")
+            marksStr += `${gridData[i]["field"]} - ${gridData[i]["value"]}%\n`;
+        } else if (
+          gridData[i]["field"].includes("Degrade") &&
+          gridData[i]["value"] == "Yes"
+        )
           degradeClass = classNames[classNames.indexOf(desiredClass) - 1];
       }
 
-      marksStr = marksStr.substring(0,marksStr.length - 1)
+      marksStr = marksStr.substring(0, marksStr.length - 1);
 
-      console.log(`Marks string: ${marksStr}`)
-      console.log(`Degrade Class: ${degradeClass}`)
-
-      SHOW_CONFIRMATION_GRID_POPUP(gridData,columns,() => SHOW_CONFIRMATION_POPUP("Are you sure you want to submit the form with given details!",() => uploadMarksAndProceed(testDt,"pass",rowNum,marksStr,retestDate,degradeClass,feedback,rowTBR,`Successfully uploaded marks and Approved the stage for student: ${studentName}`)),"Submit","Edit","Verify Details!");
-      return
+      SHOW_CONFIRMATION_GRID_POPUP(
+        gridData,
+        columns,
+        () =>
+          SHOW_CONFIRMATION_POPUP(
+            "Are you sure you want to submit the form with given details!",
+            () =>
+              uploadMarksAndProceed(
+                testDt,
+                "pass",
+                rowNum,
+                marksStr,
+                retestDate,
+                degradeClass,
+                feedback,
+                rowTBR,
+                `Successfully uploaded marks and Approved the stage for student: ${studentName}`,
+              ),
+          ),
+        "Submit",
+        "Edit",
+        "Verify Details!",
+      );
+      return;
     }
 
     return valid;
-  }
+  };
 
   rejButton.onclick = () => {
-    form.querySelector('input[type="radio"][value="No"]').checked = true
+    form.querySelector('input[type="radio"][value="No"]').checked = true;
     dateErrorDiv.innerHTML = "";
     radioErrorDiv.innerHTML = "";
     dateInput.value = "";
 
     hidden.style.display = "none";
-    
+
     let valid = validateAll(form.id);
-    
-    if(valid){
+
+    if (valid) {
       const result = buildFieldValueGrid(form.id);
       const gridData = result.gridData;
       const columns = result.columns;
-      let marksStr = ""
-      let rejectComment = ""
-      for(i=0;i<gridData.length;i++)
-      {
-        if(!gridData[i]["field"].includes("Retest") && !gridData[i]["field"].includes("Degrade"))
-        {
-          if(gridData[i]["field"].includes("Comment"))
+      let marksStr = "";
+      let rejectComment = "";
+      for (i = 0; i < gridData.length; i++) {
+        if (
+          !gridData[i]["field"].includes("Retest") &&
+          !gridData[i]["field"].includes("Degrade")
+        ) {
+          if (gridData[i]["field"].includes("Comment"))
             rejectComment = gridData[i]["value"];
           else
-            marksStr+=`${gridData[i]["field"]} - ${gridData[i]["value"]}%\n`;
+            marksStr += `${gridData[i]["field"]} - ${gridData[i]["value"]}%\n`;
         }
       }
 
-      marksStr = marksStr.substring(0,marksStr.length - 1)
+      marksStr = marksStr.substring(0, marksStr.length - 1);
 
-      console.log(`Marks string: ${marksStr}`)
-
-      SHOW_CONFIRMATION_GRID_POPUP(gridData,columns,() => SHOW_CONFIRMATION_POPUP("Are you sure you want to reject the student!",() => uploadMarksAndProceed(testDt,"reject",rowNum,marksStr,"","",rejectComment,rowTBR,`Successfully uploaded marks and Rejected the student: ${studentName}`)),"Submit","Edit","Verify Details!");
-      return
+      SHOW_CONFIRMATION_GRID_POPUP(
+        gridData,
+        columns,
+        () =>
+          SHOW_CONFIRMATION_POPUP(
+            "Are you sure you want to reject the student!",
+            () =>
+              uploadMarksAndProceed(
+                testDt,
+                "reject",
+                rowNum,
+                marksStr,
+                "",
+                "",
+                rejectComment,
+                rowTBR,
+                `Successfully uploaded marks and Rejected the student: ${studentName}`,
+              ),
+          ),
+        "Submit",
+        "Edit",
+        "Verify Details!",
+      );
+      return;
     }
 
     return valid;
-  }
+  };
 
-  SHOW_SPECIFIC_DIV("uploadMarksContainer")
+  SHOW_SPECIFIC_DIV("uploadMarksContainer");
 }
 
-function createRadio(id, name, text){
+function createRadio(id, name, text) {
+  const wrapper = document.createElement("label");
 
-    const wrapper = document.createElement("label");
+  const radio = document.createElement("input");
+  radio.type = "radio";
+  radio.id = id;
+  radio.name = name;
+  radio.value = text;
 
-    const radio = document.createElement("input");
-    radio.type = "radio";
-    radio.id = id;
-    radio.name = name;
-    radio.value = text;
+  wrapper.append(radio, text);
 
-    wrapper.append(radio, text);
-
-    return wrapper;
+  return wrapper;
 }
 
-async function uploadMarksAndProceed(testDt,action,rowNum,inputMarks = "",retestDate = "",degradeClass = "",feedback = "",rowTBR,success_msg){
-  let formData = [testDt,rowNum,inputMarks,selectedUser,action == "pass" ? (retestDate == "" ? STATUS_CONSTANT.BGC : STATUS_CONSTANT.UploadMarks) : STATUS_CONSTANT.Fail,retestDate,degradeClass,feedback]
+async function uploadMarksAndProceed(
+  testDt,
+  action,
+  rowNum,
+  inputMarks = "",
+  retestDate = "",
+  degradeClass = "",
+  feedback = "",
+  rowTBR,
+  success_msg,
+) {
+  let formData = [
+    testDt,
+    rowNum,
+    inputMarks,
+    selectedUser,
+    action == "pass"
+      ? retestDate == ""
+        ? STATUS_CONSTANT.BGC
+        : STATUS_CONSTANT.UploadMarks
+      : STATUS_CONSTANT.Fail,
+    retestDate,
+    degradeClass,
+    feedback,
+  ];
 
-  console.log(`Submitting for row: ${rowNum} => ${formData}`)
   const response = await CALL_API(API_TYPE_CONSTANT.UPLOAD_MARKS, formData);
 
-  if(response){
-    if(!response.data.includes("Done"))
-      SHOW_ERROR_POPUP(response.data);
-    else{
-      rowTBR.remove()
-      SHOW_SUCCESS_POPUP(success_msg)
-      if(inputMarks != "NA")
-        SHOW_SPECIFIC_DIV("uploadMarksGridPopup");
+  if (response) {
+    if (!response.data.includes("Done")) SHOW_ERROR_POPUP(response.data);
+    else {
+      rowTBR.remove();
+      SHOW_SUCCESS_POPUP(success_msg);
+      if (inputMarks != "NA") SHOW_SPECIFIC_DIV("uploadMarksGridPopup");
     }
-  }
-  else
-    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
-  
-  console.log(response);
-  return
+  } else SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
+
+  return;
 }
 
-function convertDate(input){
-  return new Date(input).toLocaleDateString("en-GB")
+function convertDate(input) {
+  return new Date(input).toLocaleDateString("en-GB");
 }
 
-async function openBGCWindow(){
-  let columnNames = ["Student Name","Eligible for Class"]
-  let authRoles = [ADMIN_ROLES.Admission,ADMIN_ROLES.Exam,ADMIN_ROLES.Super]
+async function openBGCWindow() {
+  let columnNames = ["Student Name", "Eligible for Class"];
+  let authRoles = [ADMIN_ROLES.Admission, ADMIN_ROLES.Exam, ADMIN_ROLES.Super];
 
-  if(!authRoles.includes(selectedRole))
-  {
-    unauthPopup()
-    return
+  if (!authRoles.includes(selectedRole)) {
+    unauthPopup();
+    return;
   }
 
-  let extraColumns = ["Action"]
-  let inputColumnsForView = ["Current Stage", "Student Name", "Student's Aadhar Number", "Father's Name", "Father's Contact Number", "Mother's Name", "Mother's Contact Number", "Eligible for Class", "Test Marks", "Comments","Spiritual Mentor's Name","Spiritual Mentor's Contact","ISKCON Temple"]
-  const parent_popup = document.getElementById("spiritualBGCGridPopup")
-  const popup = document.getElementById("spiritualBGCGridSubPopup")
+  let extraColumns = ["Action"];
+  let inputColumnsForView = [
+    "Current Stage",
+    "Student Name",
+    "Student's Aadhar Number",
+    "Father's Name",
+    "Father's Contact Number",
+    "Mother's Name",
+    "Mother's Contact Number",
+    "Eligible for Class",
+    "Test Marks",
+    "Comments",
+    "Spiritual Mentor's Name",
+    "Spiritual Mentor's Contact",
+    "ISKCON Temple",
+  ];
+  const parent_popup = document.getElementById("spiritualBGCGridPopup");
+  const popup = document.getElementById("spiritualBGCGridSubPopup");
   const buttonRow = popup.querySelector(".button-row");
-  const inputType = `${STATUS_CONSTANT.BGC},${STATUS_CONSTANT.Fail}`
-  const numGrids = 1
-  let i,j
+  const inputType = `${STATUS_CONSTANT.BGC},${STATUS_CONSTANT.Fail}`;
+  const numGrids = 1;
+  let i, j;
   const outputData = await CALL_API(
     API_TYPE_CONSTANT.GET_REGISTRATIONS,
-    inputType
+    inputType,
   );
 
   if (typeof outputData?.data === "string") {
-    SHOW_ERROR_POPUP(outputData.data)
-    return
+    SHOW_ERROR_POPUP(outputData.data);
+    return;
   }
 
-  if(outputData && Object.keys(outputData.data).length == 0){
-    SHOW_INFO_POPUP("No Entries Found!")
-    return
+  if (outputData && Object.keys(outputData.data).length == 0) {
+    SHOW_INFO_POPUP("No Entries Found!");
+    return;
   }
 
-  if(!outputData){
-    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG)
-    return
+  if (!outputData) {
+    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
+    return;
   }
- 
-  for(i=0;i<numGrids;i++){
+
+  for (i = 0; i < numGrids; i++) {
     // Add Header element
     const header = document.createElement("div");
     header.className = "heading";
     header.id = `${inputType}GridStatusText_${i}`;
     header.style.marginTop = "10px";
-    popup.insertBefore(header,buttonRow)
+    popup.insertBefore(header, buttonRow);
 
     // Add Table
 
     const container = document.createElement("div");
-    console.log(`Creating container with ID ${inputType}GridContainer_${i}`)
 
     container.id = `${inputType}GridContainer_${i}`;
 
     container.classList.add(
-        "collection-table-container",
-        "scrollable-content-table"
+      "collection-table-container",
+      "scrollable-content-table",
     );
 
     // Avoid style string
     container.style.marginTop = "10px";
-
 
     // TABLE
     const table = document.createElement("table");
@@ -1964,7 +2319,6 @@ async function openBGCWindow(){
     const thead = document.createElement("thead");
     thead.id = `${inputType}GridTHead_${i}`;
     thead.classList.add("table-header");
-
 
     // TBODY
     const tbody = document.createElement("tbody");
@@ -1977,10 +2331,16 @@ async function openBGCWindow(){
 
     container.appendChild(table);
 
-    popup.insertBefore(container,buttonRow)
+    popup.insertBefore(container, buttonRow);
 
-    let totalRows = populateActionGrid(inputType,`Exam Results`,columnNames,outputData.data,i)
-    let gridHeaderRow = document.getElementById(`${inputType}GridTHRow_${i}`)
+    let totalRows = populateActionGrid(
+      inputType,
+      `Exam Results`,
+      columnNames,
+      outputData.data,
+      i,
+    );
+    let gridHeaderRow = document.getElementById(`${inputType}GridTHRow_${i}`);
 
     extraColumns.forEach((column) => {
       const th = document.createElement("th");
@@ -1989,8 +2349,8 @@ async function openBGCWindow(){
       gridHeaderRow.appendChild(th);
     });
 
-    for(j=0;j<totalRows;j++){
-      let row = document.getElementById(`${inputType}GridTRow_${i}_${j}`)
+    for (j = 0; j < totalRows; j++) {
+      let row = document.getElementById(`${inputType}GridTRow_${i}_${j}`);
 
       // Create ONE td
       const actionTd = document.createElement("td");
@@ -2012,29 +2372,45 @@ async function openBGCWindow(){
       proceedBtn.textContent = "Proceed";
 
       proceedBtn.addEventListener("click", () => {
-        if(outputData.data[row.dataset.name.split("_")[4]]["red"] == 1)
+        if (outputData.data[row.dataset.name.split("_")[4]]["red"] == 1)
           updateDetails(
-              row,
-              `Have you discussed the result for: ${row.dataset.name.split("_")[2]} with parents?\n\nProceeding to REJECT the student!`,
-              {row : row.dataset.name.split("_")[1], user: selectedUser, comment: "", action: STATUS_CONSTANT.Rejected},
-              row.dataset.name.split("_")[2]
-        );
+            row,
+            `Have you discussed the result for: ${row.dataset.name.split("_")[2]} with parents?\n\nProceeding to REJECT the student!`,
+            {
+              row: row.dataset.name.split("_")[1],
+              user: selectedUser,
+              comment: "",
+              action: STATUS_CONSTANT.Rejected,
+            },
+            row.dataset.name.split("_")[2],
+          );
         else
           BGCQuestionnaire(
-              row.dataset.name.split("_")[1],
-              row.dataset.name.split("_")[2],
-              parent_popup.id,
-              row,
-              row.dataset.name.split("_")[3],
+            row.dataset.name.split("_")[1],
+            row.dataset.name.split("_")[2],
+            parent_popup.id,
+            row,
+            row.dataset.name.split("_")[3],
           );
       });
 
       viewdBtn.addEventListener("click", () => {
-          const result = buildFieldValueGridMap(row.dataset.name.split("_")[1],outputData.data,inputColumnsForView)
-          const gridData = result.gridData
-          const columns = result.columns
+        const result = buildFieldValueGridMap(
+          row.dataset.name.split("_")[1],
+          outputData.data,
+          inputColumnsForView,
+        );
+        const gridData = result.gridData;
+        const columns = result.columns;
 
-          SHOW_CONFIRMATION_GRID_POPUP(gridData,columns,CLOSE_CONFIRMATION_GRID_POPUP,"Ok","Back","Student Details")
+        SHOW_CONFIRMATION_GRID_POPUP(
+          gridData,
+          columns,
+          CLOSE_CONFIRMATION_GRID_POPUP,
+          "Ok",
+          "Back",
+          "Student Details",
+        );
       });
 
       // Append buttons to div
@@ -2044,7 +2420,7 @@ async function openBGCWindow(){
       actionTd.appendChild(cellDiv);
 
       // Append td to row
-      row.appendChild(actionTd);  
+      row.appendChild(actionTd);
     }
   }
 
@@ -2052,60 +2428,69 @@ async function openBGCWindow(){
   SHOW_SPECIFIC_DIV(parent_popup.id);
 }
 
-async function openSpiritualProgressWindow(){
-  let authRoles = [ADMIN_ROLES.Admission,ADMIN_ROLES.Exam,ADMIN_ROLES.Super]
-  let columnNames = ["Student Name","Eligible for Class"]
-  let extraColumns = ["Action"]
-  let inputColumnsForView = ["Student Name", "Student's Aadhar Number", "Father's Name", "Father's Contact Number", "Mother's Name", "Mother's Contact Number", "Eligible for Class", "Spiritual Mentor's Name", "Spiritual Mentor's Contact", "ISKCON Temple"]
-  const parent_popup = document.getElementById("spiritualDevGridPopup")
-  const popup = document.getElementById("spiritualDevGridSubPopup")
+async function openSpiritualProgressWindow() {
+  let authRoles = [ADMIN_ROLES.Admission, ADMIN_ROLES.Exam, ADMIN_ROLES.Super];
+  let columnNames = ["Student Name", "Eligible for Class"];
+  let extraColumns = ["Action"];
+  let inputColumnsForView = [
+    "Student Name",
+    "Student's Aadhar Number",
+    "Father's Name",
+    "Father's Contact Number",
+    "Mother's Name",
+    "Mother's Contact Number",
+    "Eligible for Class",
+    "Spiritual Mentor's Name",
+    "Spiritual Mentor's Contact",
+    "ISKCON Temple",
+  ];
+  const parent_popup = document.getElementById("spiritualDevGridPopup");
+  const popup = document.getElementById("spiritualDevGridSubPopup");
   const buttonRow = popup.querySelector(".button-row");
-  const inputType = STATUS_CONSTANT.SpiritualDevPending
-  const numGrids = 1
-  let i,j
+  const inputType = STATUS_CONSTANT.SpiritualDevPending;
+  const numGrids = 1;
+  let i, j;
   const outputData = await CALL_API(
     API_TYPE_CONSTANT.GET_REGISTRATIONS,
-    inputType
+    inputType,
   );
 
   if (typeof outputData?.data === "string") {
-    SHOW_ERROR_POPUP(outputData.data)
-    return
+    SHOW_ERROR_POPUP(outputData.data);
+    return;
   }
 
-  if(outputData && Object.keys(outputData.data).length == 0){
-    SHOW_INFO_POPUP("No Entries Found!")
-    return
+  if (outputData && Object.keys(outputData.data).length == 0) {
+    SHOW_INFO_POPUP("No Entries Found!");
+    return;
   }
 
-  if(!outputData){
-    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG)
-    return
+  if (!outputData) {
+    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
+    return;
   }
- 
-  for(i=0;i<numGrids;i++){
+
+  for (i = 0; i < numGrids; i++) {
     // Add Header element
     const header = document.createElement("div");
     header.className = "heading";
     header.id = `${inputType}GridStatusText_${i}`;
     header.style.marginTop = "10px";
-    popup.insertBefore(header,buttonRow)
+    popup.insertBefore(header, buttonRow);
 
     // Add Table
 
     const container = document.createElement("div");
-    console.log(`Creating container with ID ${inputType}GridContainer_${i}`)
 
     container.id = `${inputType}GridContainer_${i}`;
 
     container.classList.add(
-        "collection-table-container",
-        "scrollable-content-table"
+      "collection-table-container",
+      "scrollable-content-table",
     );
 
     // Avoid style string
     container.style.marginTop = "10px";
-
 
     // TABLE
     const table = document.createElement("table");
@@ -2115,7 +2500,6 @@ async function openSpiritualProgressWindow(){
     const thead = document.createElement("thead");
     thead.id = `${inputType}GridTHead_${i}`;
     thead.classList.add("table-header");
-
 
     // TBODY
     const tbody = document.createElement("tbody");
@@ -2128,10 +2512,16 @@ async function openSpiritualProgressWindow(){
 
     container.appendChild(table);
 
-    popup.insertBefore(container,buttonRow)
+    popup.insertBefore(container, buttonRow);
 
-    let totalRows = populateActionGrid(inputType,`Spiritual Progress`,columnNames,outputData.data,i)
-    let gridHeaderRow = document.getElementById(`${inputType}GridTHRow_${i}`)
+    let totalRows = populateActionGrid(
+      inputType,
+      `Spiritual Progress`,
+      columnNames,
+      outputData.data,
+      i,
+    );
+    let gridHeaderRow = document.getElementById(`${inputType}GridTHRow_${i}`);
 
     extraColumns.forEach((column) => {
       const th = document.createElement("th");
@@ -2140,8 +2530,8 @@ async function openSpiritualProgressWindow(){
       gridHeaderRow.appendChild(th);
     });
 
-    for(j=0;j<totalRows;j++){
-      let row = document.getElementById(`${inputType}GridTRow_${i}_${j}`)
+    for (j = 0; j < totalRows; j++) {
+      let row = document.getElementById(`${inputType}GridTRow_${i}_${j}`);
 
       // Create ONE td
       const actionTd = document.createElement("td");
@@ -2168,15 +2558,36 @@ async function openSpiritualProgressWindow(){
       proceedBtn.textContent = "Approve";
 
       proceedBtn.addEventListener("click", () => {
-          authRoles.includes(selectedRole) ? updateDetails(row,`Are you sure to Approve spiritual progress for parents of ${row.dataset.name.split("_")[2]}!`,{row : row.dataset.name.split("_")[1], user: selectedUser, comment: "Satisfied with spiritual progress of parents", action: STATUS_CONSTANT.FinancePending},row.dataset.name.split("_")[2],"spiritualDevGridPopup") : unauthPopup();
+        authRoles.includes(selectedRole)
+          ? updateDetails(
+              row,
+              `Are you sure to Approve spiritual progress for parents of ${row.dataset.name.split("_")[2]}!`,
+              {
+                row: row.dataset.name.split("_")[1],
+                user: selectedUser,
+                comment: "Satisfied with spiritual progress of parents",
+                action: STATUS_CONSTANT.FinancePending,
+              },
+              row.dataset.name.split("_")[2],
+              "spiritualDevGridPopup",
+            )
+          : unauthPopup();
       });
 
       viewdlectureBtn.addEventListener("click", () => {
-        populateMCQGrid("Lecture", row.dataset.name.split("_")[1], row.dataset.name.split("_")[2])
+        populateMCQGrid(
+          "Lecture",
+          row.dataset.name.split("_")[1],
+          row.dataset.name.split("_")[2],
+        );
       });
 
       viewdbookBtn.addEventListener("click", () => {
-        populateMCQGrid("Book", row.dataset.name.split("_")[1], row.dataset.name.split("_")[2])
+        populateMCQGrid(
+          "Book",
+          row.dataset.name.split("_")[1],
+          row.dataset.name.split("_")[2],
+        );
       });
 
       // Append buttons to div
@@ -2186,7 +2597,7 @@ async function openSpiritualProgressWindow(){
       actionTd.appendChild(cellDiv);
 
       // Append td to row
-      row.appendChild(actionTd);  
+      row.appendChild(actionTd);
     }
   }
 
@@ -2194,88 +2605,84 @@ async function openSpiritualProgressWindow(){
   SHOW_SPECIFIC_DIV(parent_popup.id);
 }
 
-async function populateMCQGrid(mcqType,rowNum,studentName){
-  const MCQMap = {}
-  let i,j
-  const lectureoutputData = await CALL_API(
-    API_TYPE_CONSTANT.GET_MCQ_STATUS,
-    {type: mcqType, rowNum: rowNum}
-  );
+async function populateMCQGrid(mcqType, rowNum, studentName) {
+  const MCQMap = {};
+  let i, j;
+  const lectureoutputData = await CALL_API(API_TYPE_CONSTANT.GET_MCQ_STATUS, {
+    type: mcqType,
+    rowNum: rowNum,
+  });
 
   if (typeof lectureoutputData?.data === "string") {
-    SHOW_ERROR_POPUP(lectureoutputData.data)
-    return
+    SHOW_ERROR_POPUP(lectureoutputData.data);
+    return;
   }
 
-  if(lectureoutputData && Object.keys(lectureoutputData.data).length == 0){
-    SHOW_INFO_POPUP("No Entries Found!")
-    return
+  if (lectureoutputData && Object.keys(lectureoutputData.data).length == 0) {
+    SHOW_INFO_POPUP("No Entries Found!");
+    return;
   }
 
-  if(!lectureoutputData){
-    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG)
-    return
+  if (!lectureoutputData) {
+    SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
+    return;
   }
 
-  for(i in lectureoutputData.data){
-    if(lectureoutputData.data[i]["Score"].includes("Not") || lectureoutputData.data[i]["Score"].includes("*")){
-      if(MCQMap["Pending"] == null)
-        MCQMap["Pending"] = {};
-      MCQMap["Pending"][i] = lectureoutputData.data[i]
+  for (i in lectureoutputData.data) {
+    if (
+      lectureoutputData.data[i]["Score"].includes("Not") ||
+      lectureoutputData.data[i]["Score"].includes("*")
+    ) {
+      if (MCQMap["Pending"] == null) MCQMap["Pending"] = {};
+      MCQMap["Pending"][i] = lectureoutputData.data[i];
+    } else {
+      if (MCQMap["Completed"] == null) MCQMap["Completed"] = {};
+      MCQMap["Completed"][i] = lectureoutputData.data[i];
     }
-    else{
-      if(MCQMap["Completed"] == null)
-        MCQMap["Completed"] = {};
-      MCQMap["Completed"][i] = lectureoutputData.data[i]
-    }
-    
-    console.log(lectureoutputData.data[i])
   }
 
-  console.log(MCQMap)
-
-  let inside_columnNames = ["Quiz Name","Form Link","Score"]
-  let inside_extraColumns = []
-  const inside_parent_popup = document.getElementById("spiritualDevMCQGridPopup")
-  const inside_popup = document.getElementById("spiritualDevMCQGridSubPopup")
+  let inside_columnNames = ["Quiz Name", "Form Link", "Score"];
+  let inside_extraColumns = [];
+  const inside_parent_popup = document.getElementById(
+    "spiritualDevMCQGridPopup",
+  );
+  const inside_popup = document.getElementById("spiritualDevMCQGridSubPopup");
   const inside_buttonRow = inside_popup.querySelector(".button-row");
   const inside_heading = document.getElementById("spiritualDevMCQHeading");
-  const mcqStatusArr = ["Pending","Completed"]
+  const mcqStatusArr = ["Pending", "Completed"];
 
   let current = inside_heading.nextElementSibling;
 
-  while(current && current !== inside_buttonRow){
-      const next = current.nextElementSibling;
-      current.remove();
-      current = next;
+  while (current && current !== inside_buttonRow) {
+    const next = current.nextElementSibling;
+    current.remove();
+    current = next;
   }
 
-  inside_heading.textContent = `${mcqType} MCQ Status for ${studentName}`
+  inside_heading.textContent = `${mcqType} MCQ Status for ${studentName}`;
 
-  for(i=0;i<mcqStatusArr.length;i++){
+  for (i = 0; i < mcqStatusArr.length; i++) {
     // Add Header element
-    const uniqueKey = mcqType + mcqStatusArr[i]
+    const uniqueKey = mcqType + mcqStatusArr[i];
     const inside_header = document.createElement("div");
     inside_header.className = "heading";
     inside_header.id = `${uniqueKey}GridStatusText_${i}`;
     inside_header.style.marginTop = "10px";
-    inside_popup.insertBefore(inside_header,inside_buttonRow)
+    inside_popup.insertBefore(inside_header, inside_buttonRow);
 
     // Add Table
 
     const inside_container = document.createElement("div");
-    console.log(`Creating container with ID ${uniqueKey}GridContainer_${i}`)
 
     inside_container.id = `${uniqueKey}GridContainer_${i}`;
 
     inside_container.classList.add(
-        "collection-table-container",
-        "scrollable-content-table"
+      "collection-table-container",
+      "scrollable-content-table",
     );
 
     // Avoid style string
     inside_container.style.marginTop = "10px";
-
 
     // TABLE
     const inside_table = document.createElement("table");
@@ -2285,7 +2692,6 @@ async function populateMCQGrid(mcqType,rowNum,studentName){
     const inside_thead = document.createElement("thead");
     inside_thead.id = `${uniqueKey}GridTHead_${i}`;
     inside_thead.classList.add("table-header");
-
 
     // TBODY
     const inside_tbody = document.createElement("tbody");
@@ -2298,17 +2704,22 @@ async function populateMCQGrid(mcqType,rowNum,studentName){
 
     inside_container.appendChild(inside_table);
 
-    inside_popup.insertBefore(inside_container,inside_buttonRow)
+    inside_popup.insertBefore(inside_container, inside_buttonRow);
 
-    let numMCQ = 0
+    let numMCQ = 0;
 
-    try{
-      numMCQ = Object.keys(MCQMap[mcqStatusArr[i]]).length
-    }
-    catch(Exception){}
+    try {
+      numMCQ = Object.keys(MCQMap[mcqStatusArr[i]]).length;
+    } catch (Exception) {}
 
-    let totalRows = populateActionGrid(uniqueKey,mcqStatusArr[i]+" ("+numMCQ+")",inside_columnNames,MCQMap[mcqStatusArr[i]],i)
-    let gridHeaderRow = document.getElementById(`${uniqueKey}GridTHRow_${i}`)
+    let totalRows = populateActionGrid(
+      uniqueKey,
+      mcqStatusArr[i] + " (" + numMCQ + ")",
+      inside_columnNames,
+      MCQMap[mcqStatusArr[i]],
+      i,
+    );
+    let gridHeaderRow = document.getElementById(`${uniqueKey}GridTHRow_${i}`);
 
     inside_extraColumns.forEach((column) => {
       const th = document.createElement("th");
@@ -2317,82 +2728,92 @@ async function populateMCQGrid(mcqType,rowNum,studentName){
       gridHeaderRow.appendChild(th);
     });
 
-    for(j=0;j<totalRows;j++){
-      let row = document.getElementById(`${uniqueKey}GridTRow_${i}_${j}`)
+    for (j = 0; j < totalRows; j++) {
+      let row = document.getElementById(`${uniqueKey}GridTRow_${i}_${j}`);
       const cell = row.cells[1];
 
       if (!cell) continue;
 
       const text = cell.textContent.trim();
 
-      if(text != "Not Available") cell.innerHTML = `<a href="${text}" target="_blank">${text}</a>`;
+      if (text != "Not Available")
+        cell.innerHTML = `<a href="${text}" target="_blank">${text}</a>`;
     }
   }
   // Show the parent popup
   SHOW_SPECIFIC_DIV(inside_parent_popup.id);
 }
 
-async function BGCQuestionnaire(rowNum,studentName,id,rowTBR,spiritualFlag){
+async function BGCQuestionnaire(
+  rowNum,
+  studentName,
+  id,
+  rowTBR,
+  spiritualFlag,
+) {
   // Show popup
   //Adding question map with array of elements enabled with yes and no
 
-  const questions = spiritualFlag == 1 ? {
-    "Well connected with Mentor?" : {
-      "Yes" : [1],
-      "No" : [2]
-    },
-    "Strictly following ISKCON rules and principles?" : {
-      "Yes" : [],
-      "No" : [2]
-    },
-    "Willing to join NKD Community?" : {
-      "Yes" : [],
-      "No" : []
-    }
-   } : {
-      "Willing to join NKD Community?" : {
-        "Yes" : [],
-        "No" : []
-      }
-  };
+  const questions =
+    spiritualFlag == 1
+      ? {
+          "Well connected with Mentor?": {
+            Yes: [1],
+            No: [2],
+          },
+          "Strictly following ISKCON rules and principles?": {
+            Yes: [],
+            No: [2],
+          },
+          "Willing to join NKD Community?": {
+            Yes: [],
+            No: [],
+          },
+        }
+      : {
+          "Willing to join NKD Community?": {
+            Yes: [],
+            No: [],
+          },
+        };
 
-  const rejectionQuestion = "Willing to join NKD Community?"
-  const columnNames = ["Question","Response"]
-  const backButton = document.getElementById("spiritualBGCBackButton")
-  const submitButton = document.getElementById("spiritualBGCSubmitButton")
-  const resetBtn = document.getElementById("spiritualBGCResetButton")
-  const spiritualHeading = document.getElementById("spiritualBGCStatusText")
-  const popup = document.getElementById("spiritualBGCSubPopup")
+  const rejectionQuestion = "Willing to join NKD Community?";
+  const columnNames = ["Question", "Response"];
+  const backButton = document.getElementById("spiritualBGCBackButton");
+  const submitButton = document.getElementById("spiritualBGCSubmitButton");
+  const resetBtn = document.getElementById("spiritualBGCResetButton");
+  const spiritualHeading = document.getElementById("spiritualBGCStatusText");
+  const popup = document.getElementById("spiritualBGCSubPopup");
   const buttonRow = popup.querySelector(".button-row");
 
-  submitButton.disabled = true
+  submitButton.disabled = true;
 
-  spiritualHeading.innerHTML = spiritualFlag == 0 ? `!!No Spiritual Mentor FOUND!!<br/><br/>Questionnaire for : ${studentName}` : `Questionnaire for : ${studentName}`
-
-  console.log(`Showing spiritual BGC popup for: ${studentName} at row: ${rowNum}`)
+  spiritualHeading.innerHTML =
+    spiritualFlag == 0
+      ? `!!No Spiritual Mentor FOUND!!<br/><br/>Questionnaire for : ${studentName}`
+      : `Questionnaire for : ${studentName}`;
 
   backButton.onclick = () => {
-      HidePopup("spiritualBGCPopup")
-      SHOW_SPECIFIC_DIV(id)
+    HidePopup("spiritualBGCPopup");
+    SHOW_SPECIFIC_DIV(id);
   };
 
   let current = spiritualHeading.nextElementSibling;
 
-  while(current && current !== buttonRow){
-      const next = current.nextElementSibling;
-      current.remove();
-      current = next;
+  while (current && current !== buttonRow) {
+    const next = current.nextElementSibling;
+    current.remove();
+    current = next;
   }
 
   // Add Table
   const container = document.createElement("div");
-  console.log(`Creating container with ID BGCGridContainer_${rowNum}`)
 
   container.id = `BGCGridContainer_${rowNum}`;
 
   container.classList.add(
-      "collection-table-container",
-      "scrollable-content-table"
+    "collection-table-container",
+    "scrollable-content-table",
   );
 
   // Avoid style string
@@ -2408,9 +2829,9 @@ async function BGCQuestionnaire(rowNum,studentName,id,rowTBR,spiritualFlag){
   thead.classList.add("table-header");
 
   thead.replaceChildren();
-  
+
   const headerRow = document.createElement("tr");
-  headerRow.id = `BGCGridTHRow_${rowNum}`
+  headerRow.id = `BGCGridTHRow_${rowNum}`;
 
   // Add table headers dynamically from columnNames array
   columnNames.forEach((column) => {
@@ -2432,164 +2853,453 @@ async function BGCQuestionnaire(rowNum,studentName,id,rowTBR,spiritualFlag){
 
   container.appendChild(table);
 
-  popup.insertBefore(container,buttonRow)
+  popup.insertBefore(container, buttonRow);
 
   Object.keys(questions).forEach((q, index) => {
+    const row = document.createElement("tr");
 
-      const row = document.createElement("tr");
+    // Question cell
+    const qCell = document.createElement("td");
+    qCell.textContent = q;
 
-      // Question cell
-      const qCell = document.createElement("td");
-      qCell.textContent = q;
+    // Radio cell
+    const rCell = document.createElement("td");
 
-      // Radio cell
-      const rCell = document.createElement("td");
+    const yes = document.createElement("input");
+    yes.type = "radio";
+    yes.name = `${index}_${rowNum}_question`;
+    yes.value = "Yes";
+    yes.dataset.questionText = q;
 
-      const yes = document.createElement("input");
-      yes.type = "radio";
-      yes.name = `${index}_${rowNum}_question`;
-      yes.value = "Yes";
-      yes.dataset.questionText = q
+    const no = document.createElement("input");
+    no.type = "radio";
+    no.name = `${index}_${rowNum}_question`;
+    no.value = "No";
+    no.dataset.questionText = q;
 
-      const no = document.createElement("input");
-      no.type = "radio";
-      no.name = `${index}_${rowNum}_question`;
-      no.value = "No";
-      no.dataset.questionText = q
+    // Disable except first
+    if (index !== 0) {
+      yes.disabled = true;
+      no.disabled = true;
+    }
 
-      // Disable except first
-      if(index !== 0){
-          yes.disabled = true;
-          no.disabled = true;
-      }
+    rCell.append("Yes ", yes, " No ", no);
 
-      rCell.append("Yes ", yes, " No ", no);
+    const radioErrorDiv = document.createElement("div");
+    radioErrorDiv.classList.add("error");
+    radioErrorDiv.id = `${index}_${rowNum}_questionError`;
 
-      const radioErrorDiv = document.createElement("div");
-      radioErrorDiv.classList.add("error");
-      radioErrorDiv.id = `${index}_${rowNum}_questionError`;
-
-      rCell.appendChild(radioErrorDiv)
-      row.append(qCell, rCell);
-      tbody.appendChild(row);
+    rCell.appendChild(radioErrorDiv);
+    row.append(qCell, rCell);
+    tbody.appendChild(row);
   });
 
   table.addEventListener("change", (e) => {
+    if (e.target.type !== "radio") return;
 
-      if(e.target.type !== "radio") return;
+    const name = e.target.name;
+    const index = Number(name.split("_")[0]);
+    const errorDiv = document.getElementById(`${name}Error`);
+    const value = e.target.value;
 
-      const name = e.target.name;
-      const index = Number(name.split("_")[0]);
-      const errorDiv = document.getElementById(`${name}Error`)
-      const value = e.target.value
+    errorDiv.innerHTML = "";
 
-      errorDiv.innerHTML = "";
+    let depArr = questions[e.target.dataset.questionText][value];
 
-      let depArr = questions[e.target.dataset.questionText][value]
+    for (let j = index + 1; j < Object.keys(questions).length; j++) {
+      const nextRadios = table.querySelectorAll(
+        `input[name="${j}_${rowNum}_question"]`,
+      );
 
-      for(let j = index + 1;j<Object.keys(questions).length;j++){
-        const nextRadios = table.querySelectorAll(
-            `input[name="${j}_${rowNum}_question"]`
-        );
+      if (nextRadios.length == 0) continue;
 
-        if(nextRadios.length == 0) continue;
+      document.getElementById(`${j}_${rowNum}_questionError`).innerHTML = "";
 
-        document.getElementById(`${j}_${rowNum}_questionError`).innerHTML = ""
-
-        if(depArr.includes(j)){
-          nextRadios.forEach(r => {
-              r.checked = false;
-              r.disabled = false;
-          });
-        }
-        else{
-          nextRadios.forEach(r => {
-              r.checked = false;
-              r.disabled = true;
-          });
-        }
+      if (depArr.includes(j)) {
+        nextRadios.forEach((r) => {
+          r.checked = false;
+          r.disabled = false;
+        });
+      } else {
+        nextRadios.forEach((r) => {
+          r.checked = false;
+          r.disabled = true;
+        });
       }
+    }
 
-      if(depArr.length == 0){
-        console.log(`Found submit enable question: ${e.target.dataset.questionText}`)
-        submitButton.disabled = false
-      }
-      else
-       submitButton.disabled = true; 
+    if (depArr.length == 0) {
+      submitButton.disabled = false;
+    } else submitButton.disabled = true;
   });
 
   table.appendChild(tbody);
   container.appendChild(table);
 
   resetBtn.addEventListener("click", () => {
-
-    SHOW_CONFIRMATION_POPUP("Do you want to reset the form?",() => {
+    SHOW_CONFIRMATION_POPUP("Do you want to reset the form?", () => {
       const radios = container.querySelectorAll('input[type="radio"]');
 
-      radios.forEach(radio => {
-
+      radios.forEach((radio) => {
         // Clear selection
         radio.checked = false;
 
-        document.getElementById(`${radio.name}Error`).innerHTML = ""
+        document.getElementById(`${radio.name}Error`).innerHTML = "";
 
         // Get index from name
         const index = Number(radio.name.split("_")[0]);
 
-        if(index >= 1)
-          radio.disabled = true;
-        else 
-          radio.disabled = false;
+        if (index >= 1) radio.disabled = true;
+        else radio.disabled = false;
       });
 
-      submitButton.disabled = true
-    })
+      submitButton.disabled = true;
+    });
   });
 
   submitButton.addEventListener("click", async () => {
-      console.log(`Checking radio`)
-      const rejectionRadio = container.querySelector(`input[type="radio"][data-question-text="${rejectionQuestion}"]`)
-      let status = ""
-      let comment = "Parents not willing to make spiritual progress"
+    const rejectionRadio = container.querySelector(
+      `input[type="radio"][data-question-text="${rejectionQuestion}"]`,
+    );
+    let status = "";
+    let comment = "Parents not willing to make spiritual progress";
 
-      if(rejectionRadio.disabled){
-        status = STATUS_CONSTANT.FinancePending;
-        comment = "Spiritual BGC OK"
-        updateDetails(rowTBR,`Clearing Spiritual BGC for: ${studentName}!`,{row : rowNum, user: selectedUser, comment: comment, action: status},studentName,"spiritualBGCGridPopup")
+    if (rejectionRadio.disabled) {
+      status = STATUS_CONSTANT.FinancePending;
+      comment = "Spiritual BGC OK";
+      updateDetails(
+        rowTBR,
+        `Clearing Spiritual BGC for: ${studentName}!`,
+        { row: rowNum, user: selectedUser, comment: comment, action: status },
+        studentName,
+        "spiritualBGCGridPopup",
+      );
+    } else {
+      const rejectionRadioValue = container.querySelector(
+        `input[type="radio"][data-question-text="${rejectionQuestion}"]:checked`,
+      ).value;
+      if (rejectionRadioValue == "Yes") {
+        status = STATUS_CONSTANT.SpiritualDevPending;
+        comment = "Parents willing to connect to NKD Community";
+        updateDetails(
+          rowTBR,
+          `Parents of ${studentName} willing to connect to NKD Community. Putting Spiritual BGC on hold!`,
+          { row: rowNum, user: selectedUser, comment: comment, action: status },
+          studentName,
+          "spiritualBGCGridPopup",
+        );
+      } else {
+        comment = "Parents not willing to make spiritual progress";
+        status = STATUS_CONSTANT.Rejected;
+        updateDetails(
+          rowTBR,
+          `Rejecting: ${studentName} as parents UNWILLING to make spiritual progress!`,
+          { row: rowNum, user: selectedUser, comment: comment, action: status },
+          studentName,
+          "spiritualBGCGridPopup",
+        );
       }
-      else{
-        const rejectionRadioValue = container.querySelector(`input[type="radio"][data-question-text="${rejectionQuestion}"]:checked`).value
-        console.log(`Value of ${rejectionRadio.name} is: ${rejectionRadioValue}`)
-        if(rejectionRadioValue == "Yes"){
-          status = STATUS_CONSTANT.SpiritualDevPending;
-          comment = "Parents willing to connect to NKD Community"
-          updateDetails(rowTBR,`Parents of ${studentName} willing to connect to NKD Community. Putting Spiritual BGC on hold!`,{row : rowNum, user: selectedUser, comment: comment, action: status},studentName,"spiritualBGCGridPopup")
-        } 
-        else{
-          comment = "Parents not willing to make spiritual progress"
-          status = STATUS_CONSTANT.Rejected;
-          updateDetails(rowTBR,`Rejecting: ${studentName} as parents UNWILLING to make spiritual progress!`,{row : rowNum, user: selectedUser, comment: comment, action: status},studentName,"spiritualBGCGridPopup")
-        }
-      }
-      console.log(`Updated status: ${status} for row: ${rowNum} -> ${studentName}`)
+    }
   });
-  SHOW_SPECIFIC_DIV("spiritualBGCPopup")
+  SHOW_SPECIFIC_DIV("spiritualBGCPopup");
 }
 
-function viewPersonalDetailsWindow(){
+function viewPersonalDetailsWindow() {}
 
+function viewAdmissionDetailsWindow() {}
+
+function viewParentSpiritualProgressWindow() {
+  setUserNameOnFrontScreen(userDetails["Student Name"], "user_spiritual");
+
+  SHOW_SPECIFIC_DIV("userSpiritualMenuPopup");
 }
 
-function viewAdmissionDetailsWindow(){
-
+function unauthPopup() {
+  SHOW_ERROR_POPUP("Unauthorised!");
 }
 
-function viewParentSpiritualProgressWindow(){
-  setUserNameOnFrontScreen(userDetails["Student Name"],"user_spiritual")
+// Admission test date management (Admission Admin, Exam Admin and Superadmin only).
+let stagedAdmissionTestDates = [];
+let existingAdmissionTestDates = [];
 
-  SHOW_SPECIFIC_DIV('userSpiritualMenuPopup')
+function canManageAdmissionTestDates() {
+  return [ADMIN_ROLES.Exam, ADMIN_ROLES.Super].includes(selectedRole);
 }
 
-function unauthPopup(){
-  SHOW_ERROR_POPUP("Unauthorised!")
+function toIsoAdmissionDate(value) {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    const year = value.getFullYear();
+    const month = String(value.getMonth() + 1).padStart(2, "0");
+    const day = String(value.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  const raw = String(value ?? "").trim();
+
+  // Already in YYYY-MM-DD format
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    const [year, month, day] = raw.split("-").map(Number);
+    const parsed = new Date(year, month - 1, day);
+
+    return parsed.getFullYear() === year &&
+      parsed.getMonth() === month - 1 &&
+      parsed.getDate() === day
+      ? raw
+      : "";
+  }
+
+  // Accept DD/MM/YYYY, DD-MM-YYYY, DD/Mon/YYYY
+  const match = raw.match(/^(\d{1,2})[-/]([A-Za-z]{3}|\d{1,2})[-/](\d{4})$/);
+
+  if (!match) return "";
+
+  const day = Number(match[1]);
+  const monthPart = match[2].toLowerCase();
+  const year = Number(match[3]);
+
+  const monthNames = [
+    "jan",
+    "feb",
+    "mar",
+    "apr",
+    "may",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "oct",
+    "nov",
+    "dec",
+  ];
+
+  const month = /^\d+$/.test(monthPart)
+    ? Number(monthPart)
+    : monthNames.indexOf(monthPart) + 1;
+
+  if (month < 1 || month > 12) return "";
+
+  const parsed = new Date(year, month - 1, day);
+
+  if (
+    parsed.getFullYear() !== year ||
+    parsed.getMonth() !== month - 1 ||
+    parsed.getDate() !== day
+  ) {
+    return "";
+  }
+
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function formatAdmissionDate(isoDate, split_by = "-", reverse = 0) {
+  let day, month, year;
+
+  if (reverse == 0) [year, month, day] = isoDate.split(split_by).map(Number);
+  else [day, month, year] = isoDate.split(split_by).map(Number);
+
+  return new Date(year, month - 1, day).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function getTodayIsoDate() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+function getTomorrowIsoDate(diff = 1) {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + diff);
+  return `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+}
+
+async function openAdmissionTestDateManager() {
+  if (!canManageAdmissionTestDates()) {
+    SHOW_ERROR_POPUP("You are not authorised to manage admission test dates.");
+    return;
+  }
+
+  const dateInput = document.getElementById("newAdmissionTestDate");
+
+  dateInput.min = getTomorrowIsoDate(3);
+  dateInput.max = getTomorrowIsoDate(60);
+
+  // Attach validation listener
+  dateInput.removeEventListener("change", validateAdmissionTestDate);
+  dateInput.addEventListener("change", validateAdmissionTestDate);
+
+  document.getElementById("addAdmissionTestDateButton").disabled = true;
+  document.getElementById("newAdmissionTestDateError").textContent = "";
+
+  await loadAdmissionTestDates();
+}
+
+async function loadAdmissionTestDates() {
+  if (!canManageAdmissionTestDates()) {
+    SHOW_ERROR_POPUP("You are not authorised to view admission test dates.");
+    return;
+  }
+  const body = document.getElementById("existingAdmissionDatesBody");
+  body.innerHTML = '<tr><td colspan="2">Loading dates...</td></tr>';
+  const response = await CALL_API(API_TYPE_CONSTANT.GET_TEST_DATES, 50);
+  if (
+    !response ||
+    response.status === false ||
+    response.status === "error" ||
+    typeof response.data === "string"
+  ) {
+    body.innerHTML = '<tr><td colspan="2">Unable to load dates.</td></tr>';
+    SHOW_ERROR_POPUP(response?.data || "Error loading backend dates!");
+    return;
+  }
+
+  const payload = response.data;
+  const dateValues = Array.isArray(payload)
+    ? payload
+    : Array.isArray(payload?.dates)
+      ? payload.dates
+      : [];
+
+  existingAdmissionTestDates = [
+    ...new Map(
+      dateValues
+        .map((item) => {
+          const [rawDate, rawCount] = item.split(" - ");
+
+          const date = toIsoAdmissionDate(rawDate.trim());
+          const count = Number(rawCount?.trim()) || 0;
+
+          return date ? [date, { date, count }] : null;
+        })
+        .filter(Boolean),
+    ).values(),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+
+  console.log("Existing admission test dates:", existingAdmissionTestDates);
+  renderExistingAdmissionTestDates();
+  renderStagedAdmissionTestDates();
+
+  document.getElementById("newAdmissionTestDate").value = "";
+  validateAdmissionTestDate();
+
+  SHOW_SPECIFIC_DIV("admissionTestDateManagerPopup");
+}
+
+function renderExistingAdmissionTestDates() {
+  const body = document.getElementById("existingAdmissionDatesBody");
+  body.replaceChildren();
+  if (!existingAdmissionTestDates.length) {
+    const row = body.insertRow();
+    const cell = row.insertCell();
+    cell.colSpan = 3;
+    cell.textContent = "No admission test dates found.";
+    return;
+  }
+  existingAdmissionTestDates.forEach((item, index) => {
+    const row = body.insertRow();
+
+    row.insertCell().textContent = String(index + 1);
+    row.insertCell().textContent = formatAdmissionDate(item.date);
+    row.insertCell().textContent = String(50 - Number(item.count));
+  });
+}
+
+function stageAdmissionTestDate() {
+  if (!validateAdmissionTestDate()) return;
+
+  const input = document.getElementById("newAdmissionTestDate");
+  const date = input.value;
+
+  stagedAdmissionTestDates.push(date);
+  stagedAdmissionTestDates.sort();
+
+  input.value = "";
+
+  // Reset button and validation message
+  document.getElementById("addAdmissionTestDateButton").disabled = true;
+  document.getElementById("newAdmissionTestDateError").textContent = "";
+
+  renderStagedAdmissionTestDates();
+}
+
+function renderStagedAdmissionTestDates() {
+  const body = document.getElementById("stagedAdmissionDatesBody");
+  body.replaceChildren();
+  if (!stagedAdmissionTestDates.length) {
+    const row = body.insertRow();
+    const cell = row.insertCell();
+    cell.colSpan = 2;
+    cell.textContent = "No new dates selected.";
+  } else {
+    stagedAdmissionTestDates.forEach((date) => {
+      const row = body.insertRow();
+      row.insertCell().textContent = formatAdmissionDate(date);
+      const actionCell = row.insertCell();
+      const removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.className = "red admission-date-remove";
+      removeButton.textContent = "Remove";
+      removeButton.addEventListener("click", () =>
+        removeStagedAdmissionTestDate(date),
+      );
+      actionCell.appendChild(removeButton);
+    });
+  }
+  document.getElementById("saveAdmissionTestDatesButton").disabled =
+    stagedAdmissionTestDates.length === 0;
+}
+
+function removeStagedAdmissionTestDate(date) {
+  stagedAdmissionTestDates = stagedAdmissionTestDates.filter(
+    (item) => item !== date,
+  );
+  renderStagedAdmissionTestDates();
+}
+
+function clearStagedAdmissionDates() {
+  stagedAdmissionTestDates = [];
+  renderStagedAdmissionTestDates();
+}
+
+async function saveAdmissionTestDates() {
+  if (!canManageAdmissionTestDates()) {
+    SHOW_ERROR_POPUP("You are not authorised to add admission test dates.");
+    return;
+  }
+
+  if (!stagedAdmissionTestDates.length) {
+    SHOW_INFO_POPUP("Please add at least one date.");
+    return;
+  }
+
+  console.log("Saving admission test dates:", stagedAdmissionTestDates);
+
+  const datesToSave = [...stagedAdmissionTestDates];
+
+  const response = await CALL_API(
+    API_TYPE_CONSTANT.ADD_ADMISSION_TEST_DATES,
+    datesToSave,
+  );
+
+  if (
+    !response ||
+    response.status === false ||
+    response.status === "error" ||
+    response.data?.status === "error"
+  ) {
+    SHOW_ERROR_POPUP(
+      response?.data?.message || response?.data || ADMIN_FAILURE_MSG,
+    );
+    return;
+  }
+
+  stagedAdmissionTestDates = [];
+
+  SHOW_SUCCESS_POPUP(
+    response.data?.message || "Admission test dates saved successfully.",
+  );
+
+  SHOW_SPECIFIC_DIV("adminMenuPopup");
 }
