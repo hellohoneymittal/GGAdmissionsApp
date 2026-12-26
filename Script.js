@@ -464,6 +464,9 @@ async function openNewRegistrationWindow() {
     return;
   }
 
+  // Opening the screen again: drop the tables built last time
+  CLEAR_GENERATED_GRIDS(popup);
+
   for (i = 0; i < numGrids; i++) {
     // Add Header element
     const header = document.createElement("div");
@@ -675,6 +678,9 @@ async function openCompletedRegistrationWindow() {
     return;
   }
 
+  // Opening the screen again: drop the tables built last time
+  CLEAR_GENERATED_GRIDS(popup);
+
   for (i = 0; i < numGrids; i++) {
     // Add Header element
     const header = document.createElement("div");
@@ -850,6 +856,9 @@ async function openFinanceWindow() {
     SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
     return;
   }
+
+  // Opening the screen again: drop the tables built last time
+  CLEAR_GENERATED_GRIDS(popup);
 
   for (i = 0; i < numGrids; i++) {
     // Add Header element
@@ -1037,6 +1046,9 @@ async function openApprovedRegistrationWindow() {
     SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
     return;
   }
+
+  // Opening the screen again: drop the tables built last time
+  CLEAR_GENERATED_GRIDS(popup);
 
   for (i = 0; i < numGrids; i++) {
     // Add Header element
@@ -2289,6 +2301,9 @@ async function openBGCWindow() {
     return;
   }
 
+  // Opening the screen again: drop the tables built last time
+  CLEAR_GENERATED_GRIDS(popup);
+
   for (i = 0; i < numGrids; i++) {
     // Add Header element
     const header = document.createElement("div");
@@ -2469,6 +2484,9 @@ async function openSpiritualProgressWindow() {
     SHOW_ERROR_POPUP(ADMIN_FAILURE_MSG);
     return;
   }
+
+  // Opening the screen again: drop the tables built last time
+  CLEAR_GENERATED_GRIDS(popup);
 
   for (i = 0; i < numGrids; i++) {
     // Add Header element
@@ -3303,3 +3321,172 @@ async function saveAdmissionTestDates() {
 
   SHOW_SPECIFIC_DIV("adminMenuPopup");
 }
+
+// ---------- Logout ----------
+function onLogoutClick() {
+  selectedUser = "";
+  selectedRole = "";
+  userDetails = {};
+  document.getElementById("passworTxtBox").value = "";
+  document.getElementById("inputPasswordError").innerHTML = "";
+  togglePasswordVisibility(false);
+  goHome();
+}
+
+// Enter on the password field logs in
+document
+  .getElementById("passworTxtBox")
+  .addEventListener("keydown", function (event) {
+    if (event.key === "Enter") submitPass();
+  });
+
+// Show / hide the login password; pass false to force it hidden
+function togglePasswordVisibility(show) {
+  const input = document.getElementById("passworTxtBox");
+  const toggle = document.querySelector("#password-field .pw-toggle");
+  if (!input || !toggle) return;
+  const isManualToggle = show === undefined;
+  if (isManualToggle) show = input.type === "password";
+  input.type = show ? "text" : "password";
+  toggle.classList.toggle("is-visible", show);
+  toggle.setAttribute("aria-pressed", String(show));
+  toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  if (isManualToggle) input.focus();
+}
+
+// The MCQ grid opens from the admin's spiritual progress grid or from the
+// parent's spiritual menu: Back returns to whichever it came from
+function closeMCQGrid() {
+  SHOW_SPECIFIC_DIV(
+    selectedRole.includes("admin")
+      ? "spiritualDevGridPopup"
+      : "userSpiritualMenuPopup",
+  );
+}
+
+// ---------- Header: account menu, screen name and Back to Home ----------
+const HOME_SCREENS = ["adminMenuPopup", "userMenuPopup"];
+const LOGGED_OUT_HOME = "mainContainer";
+const ROLE_LABELS = {
+  [ADMIN_ROLES.Super]: "Super Admin",
+  [ADMIN_ROLES.Finance]: "Finance Admin",
+  [ADMIN_ROLES.Admission]: "Admission Admin",
+  [ADMIN_ROLES.Exam]: "Exam Admin",
+  user: "Parent",
+};
+// Screens opened without a menu tile still get a name in the header
+const SCREEN_NAMES = {
+  passwordPopup: "Login",
+  registrationContainer: "Student Registration",
+  userSpiritualMenuPopup: "Spiritual Progress",
+  pendingStudentTestsGridPopup: "Schedule by Student",
+  pendingClassTestsGridPopup: "Schedule by Class",
+  uploadMarksContainer: "Upload Entrance Test Marks",
+  spiritualBGCContainer: "Spiritual Background Check",
+  spiritualBGCPopup: "Spiritual Background Check",
+  spiritualDevMCQGridPopup: "MCQ Status",
+  approvePopup: "Approve Candidature",
+};
+let currentAppTile = null;
+
+// Capture phase: the tiles open their screen after an API call, and the
+// header has to know which tile it was by then
+document.addEventListener(
+  "click",
+  function (event) {
+    const tile = event.target.closest?.(".quick-link");
+    if (tile) currentAppTile = tile;
+  },
+  true,
+);
+
+function isLoggedIn() {
+  return !!selectedRole;
+}
+
+function getHomeScreen() {
+  if (!isLoggedIn()) return LOGGED_OUT_HOME;
+  return selectedRole.includes("admin") ? "adminMenuPopup" : "userMenuPopup";
+}
+
+function updateHeaderUser(screenId) {
+  const menu = document.getElementById("headerUserMenu");
+  if (!menu) return;
+  const name = isLoggedIn() ? selectedUser || "" : "";
+  const role = ROLE_LABELS[selectedRole] || "Signed in";
+
+  closeHeaderUserMenu();
+  menu.hidden = !HOME_SCREENS.includes(screenId) || !name;
+
+  document.getElementById("headerUserName").textContent = name;
+  document.getElementById("headerUserName").title = name;
+  document.getElementById("headerUserRole").textContent = role;
+  document.getElementById("headerUserInfoName").textContent = name;
+  document.getElementById("headerUserInfoRole").textContent = role;
+
+  updateAppContext(screenId);
+}
+
+// Inside a screen the header names it and offers a way back home
+function updateAppContext(screenId) {
+  const isHome =
+    HOME_SCREENS.includes(screenId) || screenId === LOGGED_OUT_HOME;
+  if (isHome) currentAppTile = null;
+
+  const tileName =
+    currentAppTile?.querySelector(".quick-link__name")?.textContent ?? "";
+  const appName = isHome ? "" : SCREEN_NAMES[screenId] || tileName;
+  const brandTag = document.getElementById("headerBrandTag");
+
+  document.getElementById("headerBackBtn").hidden = isHome;
+  brandTag.textContent = appName || "Admissions 2027-28";
+  brandTag.title = appName;
+}
+
+// Screens with their own cleanup keep going through their existing handler
+function goBackToAppHome() {
+  const openScreen = [...document.querySelectorAll(".popup")].find(
+    (popup) => popup.style.display === "flex",
+  );
+
+  switch (openScreen?.id) {
+    case "registrationContainer":
+      resetFormGenData(1);
+      break;
+    case "passwordPopup":
+      goHome();
+      break;
+    default:
+      SHOW_SPECIFIC_DIV(getHomeScreen());
+  }
+}
+
+function closeHeaderUserMenu() {
+  document.getElementById("headerUserMenu").classList.remove("is-open");
+  document
+    .getElementById("headerUserTrigger")
+    .setAttribute("aria-expanded", "false");
+}
+
+function toggleHeaderUserMenu() {
+  const isOpen = document
+    .getElementById("headerUserMenu")
+    .classList.toggle("is-open");
+  document
+    .getElementById("headerUserTrigger")
+    .setAttribute("aria-expanded", String(isOpen));
+}
+
+document.addEventListener("click", function (event) {
+  if (!document.getElementById("headerUserMenu").contains(event.target)) {
+    closeHeaderUserMenu();
+  }
+});
+
+document.addEventListener("keydown", function (event) {
+  const menu = document.getElementById("headerUserMenu");
+  if (event.key === "Escape" && menu.classList.contains("is-open")) {
+    closeHeaderUserMenu();
+    document.getElementById("headerUserTrigger").focus();
+  }
+});
