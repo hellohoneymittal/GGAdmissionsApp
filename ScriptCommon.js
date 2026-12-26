@@ -12,6 +12,190 @@ function IsLoading(status) {
   if (spinner) spinner.style.display = status ? "flex" : "none";
 }
 
+// Mobile keyboard: keep the focused field visible and the screen scrollable.
+// Android shrinks the page itself (interactive-widget=resizes-content in the
+// viewport meta). iOS does not, so the keyboard height is measured with
+// visualViewport and exposed as --kb-inset, which lifts the bottom of every
+// .popup screen above the keyboard.
+(function setupMobileKeyboard() {
+  const root = document.documentElement;
+  const vv = window.visualViewport;
+
+  function updateKeyboardInset() {
+    if (!vv) return;
+    const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    // small differences are browser toolbars, not the keyboard
+    const keyboard = inset > 120 ? inset : 0;
+    root.style.setProperty("--kb-inset", `${keyboard}px`);
+    root.classList.toggle("keyboard-open", keyboard > 0);
+  }
+
+  if (vv) {
+    vv.addEventListener("resize", updateKeyboardInset);
+    vv.addEventListener("scroll", updateKeyboardInset);
+  }
+
+  // Fields that bring up the keyboard
+  const TYPING_FIELDS =
+    'input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]), textarea';
+
+  document.addEventListener("focusin", function (event) {
+    const field = event.target;
+    if (!(field instanceof Element) || !field.matches(TYPING_FIELDS)) return;
+    if (!field.closest(".popup")) return;
+
+    // wait for the keyboard to finish opening, then bring the field into view
+    setTimeout(() => {
+      updateKeyboardInset();
+      field.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 300);
+  });
+})();
+
+// ---------- Date fields: calendar icon, a chip that says what the date is,
+// and a tap anywhere on the field opens the calendar ----------
+// Every input[type="date"] is wrapped once, including ones the screens build
+// later (a MutationObserver catches those). Add data-date-meta="age" to show
+// the age instead of "In 5 days" / "2 days ago" (date of birth).
+const DATE_FIELD_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" /></svg>';
+
+function dateFieldMeta(input) {
+  if (!input.value) return { text: "Pick a date", cls: "is-empty" };
+
+  const [y, m, d] = input.value.split("-").map(Number);
+  const picked = new Date(y, m - 1, d);
+  if (Number.isNaN(picked.getTime())) return { text: "", cls: "" };
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  if (input.dataset.dateMeta === "age") {
+    let months =
+      (today.getFullYear() - picked.getFullYear()) * 12 +
+      (today.getMonth() - picked.getMonth());
+    if (today.getDate() < picked.getDate()) months--;
+    if (months < 0) return { text: "Future date", cls: "is-future" };
+    const yrs = Math.floor(months / 12);
+    const mo = months % 12;
+    const text =
+      yrs === 0
+        ? `${mo} mo`
+        : `Age ${yrs} yr${yrs > 1 ? "s" : ""}${mo ? ` ${mo} mo` : ""}`;
+    return { text, cls: "is-past" };
+  }
+
+  const days = Math.round((picked - today) / 86400000);
+  if (days === 0) return { text: "Today", cls: "is-today" };
+  if (days === 1) return { text: "Tomorrow", cls: "is-future" };
+  if (days === -1) return { text: "Yesterday", cls: "is-past" };
+  return days > 0
+    ? { text: `In ${days} days`, cls: "is-future" }
+    : { text: `${-days} days ago`, cls: "is-past" };
+}
+
+function updateDateFieldMeta(input) {
+  const meta = input.parentElement?.querySelector(".date-field__meta");
+  if (!meta) return;
+  const { text, cls } = dateFieldMeta(input);
+  meta.textContent = text;
+  meta.className = `date-field__meta ${cls}`.trim();
+  input.parentElement.classList.toggle("has-value", !!input.value);
+}
+
+function enhanceDateInput(input) {
+  if (!input || input.dataset.dateEnhanced) return;
+  input.dataset.dateEnhanced = "1";
+
+  const wrap = document.createElement("span");
+  wrap.className = "date-field";
+  input.parentNode.insertBefore(wrap, input);
+
+  const icon = document.createElement("span");
+  icon.className = "date-field__icon";
+  icon.innerHTML = DATE_FIELD_ICON;
+
+  const meta = document.createElement("span");
+  meta.className = "date-field__meta";
+  meta.setAttribute("aria-hidden", "true");
+
+  wrap.append(icon, input, meta);
+
+  // iOS Safari leaves an empty date field blank, where other browsers show
+  // dd-mm-yyyy: draw the same hint there
+  const isIOS =
+    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isIOS) {
+    const hint = document.createElement("span");
+    hint.className = "date-field__hint";
+    hint.setAttribute("aria-hidden", "true");
+    hint.textContent = "dd-mm-yyyy";
+    wrap.appendChild(hint);
+  }
+
+  // The screens clear the field with input.value = "" (no event fires), so
+  // the chip listens to the value itself
+  const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  Object.defineProperty(input, "value", {
+    configurable: true,
+    get() {
+      return proto.get.call(this);
+    },
+    set(v) {
+      proto.set.call(this, v);
+      updateDateFieldMeta(this);
+    },
+  });
+
+  input.addEventListener("input", () => updateDateFieldMeta(input));
+  input.addEventListener("change", () => updateDateFieldMeta(input));
+  input.form?.addEventListener("reset", () =>
+    setTimeout(() => updateDateFieldMeta(input)),
+  );
+
+  // Chrome / Edge / Safari: the invisible calendar button covers the field
+  // (CSS). Browsers without it (Firefox) open the picker from here.
+  const coversField = /Chrome|Safari/.test(navigator.userAgent) &&
+    !/Firefox|FxiOS/.test(navigator.userAgent);
+  const openPicker = () => {
+    if (input.disabled || input.readOnly) return;
+    try {
+      input.showPicker?.();
+    } catch {}
+  };
+  if (!coversField) input.addEventListener("click", openPicker);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openPicker();
+    }
+  });
+
+  updateDateFieldMeta(input);
+}
+
+function enhanceDateInputs(root = document) {
+  root.querySelectorAll?.('input[type="date"]').forEach(enhanceDateInput);
+}
+
+(function watchDateInputs() {
+  const start = () => {
+    enhanceDateInputs();
+    new MutationObserver((mutations) => {
+      for (const m of mutations)
+        m.addedNodes.forEach((node) => {
+          if (node.nodeType !== 1) return;
+          if (node.matches?.('input[type="date"]')) enhanceDateInput(node);
+          else enhanceDateInputs(node);
+        });
+    }).observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+
 function generatePassword(name) {
   const specialChars = "@#$%&=+";
 
@@ -135,6 +319,9 @@ function SHOW_SPECIFIC_DIV(divId) {
     popup.style.display = "none";
   });
 
+  // Header: signed-in user on the menus, screen name and Back inside a screen
+  if (typeof updateHeaderUser === "function") updateHeaderUser(divId);
+
   // Show the specific div with the provided divId
   const targetDiv = document.getElementById(divId);
   if (targetDiv) {
@@ -171,8 +358,6 @@ function SHOW_CONFIRMATION_GRID_POPUP(
 
   // Create the table element and headers dynamically
   const table = document.createElement("table");
-  table.style.width = "100%";
-  table.style.borderCollapse = "collapse";
 
   const thead = document.createElement("thead");
   thead.id = "confirmationGridTHead";
@@ -183,7 +368,6 @@ function SHOW_CONFIRMATION_GRID_POPUP(
   columnNames.forEach((column) => {
     const th = document.createElement("th");
     th.textContent = column.displayName; // Use displayName for the header
-    th.style.textAlign = "center";
     headerRow.appendChild(th);
   });
   thead.appendChild(headerRow);
@@ -234,6 +418,16 @@ async function CALL_API(apiType, data) {
   };
 
   return API_HANDLER_AXIOS(request);
+}
+
+// The grid screens build their heading and table on every open. Without this
+// each visit stacked another copy (with the same ids) above the buttons.
+function CLEAR_GENERATED_GRIDS(popup) {
+  popup
+    .querySelectorAll(
+      ':scope > [id*="GridStatusText_"], :scope > [id*="GridContainer_"]',
+    )
+    .forEach((el) => el.remove());
 }
 
 function populateActionGrid(
@@ -406,12 +600,20 @@ function buildFieldValueGrid(formId) {
     }
 
     /* ---------- NORMAL INPUT / SELECT / TEXTAREA ---------- */
+    // A date field sits inside its .date-field wrapper: its label is the
+    // wrapper's sibling
+    const labelAnchor = el.closest(".date-field") || el;
     const label =
-      el.previousElementSibling && el.previousElementSibling.tagName === "LABEL"
-        ? el.previousElementSibling.innerText
+      labelAnchor.previousElementSibling &&
+      labelAnchor.previousElementSibling.tagName === "LABEL"
+        ? labelAnchor.previousElementSibling.innerText
         : el.id;
 
-    if (el.tagName === "INPUT" && el.type === "date") {
+    // The attribute, not el.type: a browser without a date picker reports
+    // "text", and the name clean-up below would then wipe the date
+    const declaredType = (el.getAttribute("type") || el.type).toLowerCase();
+
+    if (el.tagName === "INPUT" && declaredType === "date") {
       gridData.push({
         field: label,
         value: convertDate(el.value),
@@ -422,8 +624,8 @@ function buildFieldValueGrid(formId) {
 
     if (
       el.tagName === "INPUT" &&
-      el.type === "text" &&
-      el.inputMode !== "numeric"
+      declaredType === "text" &&
+      el.getAttribute("inputmode") !== "numeric"
     )
       el.value = convertName(el.value);
 
