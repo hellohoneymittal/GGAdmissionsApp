@@ -3415,7 +3415,7 @@ function updateHeaderUser(screenId) {
   const role = ROLE_LABELS[selectedRole] || "Signed in";
 
   closeHeaderUserMenu();
-  menu.hidden = !HOME_SCREENS.includes(screenId) || !name;
+  menu.hidden = !name;
 
   document.getElementById("headerUserName").textContent = name;
   document.getElementById("headerUserName").title = name;
