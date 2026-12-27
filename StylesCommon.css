@@ -67,15 +67,15 @@
   --page-bg:
     radial-gradient(
       900px 480px at 100% 0%,
-      rgba(74, 130, 194, 0.1),
+     rgba(232, 177, 48, 0.16),
       transparent 60%
     ),
     radial-gradient(
       800px 480px at 0% 100%,
-      rgba(234, 179, 8, 0.1),
+      rgba(246, 201, 74, 0.12),
       transparent 60%
     ),
-    #f3f5fa;
+    #fff9ed;
 
   --radius-sm: 10px;
   --radius: 14px;
@@ -268,17 +268,18 @@ button.user-menu__trigger:active {
 
 .user-menu__avatar {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 38px;
   height: 38px;
+  color: var(--navy-900);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(145deg, var(--saffron-300), var(--saffron-600));
   border-radius: 50%;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f6c94a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E"),
-    linear-gradient(135deg, var(--navy-700), var(--navy-900));
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size:
-    20px,
-    100%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
 }
 
 .user-menu__text,
@@ -2066,9 +2067,6 @@ button.accordion-header:hover .icon {
   button.user-menu__trigger .user-menu__avatar {
     width: 34px;
     height: 34px;
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f6c94a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E"),
-      linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.12));
   }
 
   button.user-menu__trigger .user-menu__role,
