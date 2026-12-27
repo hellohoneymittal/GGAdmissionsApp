@@ -3411,8 +3411,7 @@ function getHomeScreen() {
 
 function updateHeaderUser(screenId) {
   const menu = document.getElementById("headerUserMenu");
-  if (!menu) return;
-  const name = isLoggedIn() ? selectedUser || "" : "";
+  const name = isLoggedIn() ? selectedUser : "";
   const role = ROLE_LABELS[selectedRole] || "Signed in";
 
   closeHeaderUserMenu();
@@ -3423,6 +3422,11 @@ function updateHeaderUser(screenId) {
   document.getElementById("headerUserRole").textContent = role;
   document.getElementById("headerUserInfoName").textContent = name;
   document.getElementById("headerUserInfoRole").textContent = role;
+
+  const initial = name.trim().charAt(0).toUpperCase();
+  menu.querySelectorAll(".user-menu__avatar").forEach((avatar) => {
+    avatar.textContent = initial;
+  });
 
   updateAppContext(screenId);
 }
@@ -3438,27 +3442,8 @@ function updateAppContext(screenId) {
   const appName = isHome ? "" : SCREEN_NAMES[screenId] || tileName;
   const brandTag = document.getElementById("headerBrandTag");
 
-  document.getElementById("headerBackBtn").hidden = isHome;
   brandTag.textContent = appName || "Admissions 2027-28";
   brandTag.title = appName;
-}
-
-// Screens with their own cleanup keep going through their existing handler
-function goBackToAppHome() {
-  const openScreen = [...document.querySelectorAll(".popup")].find(
-    (popup) => popup.style.display === "flex",
-  );
-
-  switch (openScreen?.id) {
-    case "registrationContainer":
-      resetFormGenData(1);
-      break;
-    case "passwordPopup":
-      goHome();
-      break;
-    default:
-      SHOW_SPECIFIC_DIV(getHomeScreen());
-  }
 }
 
 function closeHeaderUserMenu() {
